@@ -1,0 +1,487 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model StaffDetailViewModel
+@{
+    ViewData["Title"] = Model.Staff.DisplayName;
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var months = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+}
+<style>
+.profile-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;margin-bottom:1.4rem}
+.profile-banner{height:90px;background:linear-gradient(135deg,#064e3b,#065f46 60%,#0f766e)}
+.profile-body{padding:0 1.5rem 1.4rem;margin-top:-38px}
+.av-lg{width:72px;height:72px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:1.8rem;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;margin-bottom:1.4rem}
+.sec-head{padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.95rem;margin:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.55rem .8rem;text-align:left;font-size:.65rem;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid #e5e7eb;background:#f9fafb;white-space:nowrap}
+.tbl td{padding:.6rem .8rem;border-bottom:1px solid #f3f4f6;font-size:.81rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f9fafb}
+.kpi-sm{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:.8rem 1rem;text-align:center}
+.kpi-sm .n{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:900}
+.kpi-sm .l{font-size:.66rem;color:#6b7280;text-transform:uppercase;margin-top:.1rem}
+.form-ctrl{width:100%;padding:.45rem .65rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.82rem;outline:none;transition:border .18s}
+.form-ctrl:focus{border-color:#22c55e}
+.btn-g{padding:.48rem 1rem;border-radius:9px;background:#064e3b;color:#fff;font-size:.82rem;font-weight:700;border:none;cursor:pointer;transition:opacity .18s}
+.btn-g:hover{opacity:.85}
+.btn-del{padding:.3rem .6rem;border-radius:7px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.7rem;font-weight:700;cursor:pointer}
+.btn-del:hover{background:#fee2e2}
+.tx-credit{color:#15803d;font-weight:700}.tx-debit{color:#dc2626;font-weight:700}
+.pill{display:inline-flex;align-items:center;padding:.18rem .55rem;border-radius:100px;font-size:.65rem;font-weight:800}
+.t-in{color:#16a34a;font-weight:700}
+.t-out{color:#dc2626;font-weight:700}
+.t-arrow{color:#9ca3af;margin:0 .15rem}
+.t-hrs{color:#6b7280;font-size:.68rem}
+.t-none{color:#d1d5db}
+/* Shift block sections in the form */
+.shift-block{border:1.5px solid #e5e7eb;border-radius:10px;padding:.75rem;background:#fff}
+.shift-block.morning{border-color:#bfdbfe}
+.shift-block.afternoon{border-color:#fde68a}
+.shift-block.evening{border-color:#ddd6fe}
+.shift-block.overtime{border-color:#fecaca}
+</style>
+
+<!-- ── Profile Card ── -->
+<div class="profile-card">
+    <div class="profile-banner"></div>
+    <div class="profile-body">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:.7rem">
+            <div style="display:flex;align-items:flex-end;gap:1rem">
+                <div class="av-lg">@(Model.Staff.DisplayName.Length>0?Model.Staff.DisplayName[0].ToString().ToUpper():"?")</div>
+                <div style="padding-bottom:.3rem">
+                    <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.2rem">@Model.Staff.DisplayName</div>
+                    <div style="font-size:.8rem;color:#6b7280">@@@Model.Staff.Username · @Model.Staff.Email</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;padding-bottom:.3rem">
+                @{
+                    var roleStyle = Model.Staff.Role switch {
+                        StaffRole.SuperAdmin      => "background:#064e3b;color:#6ee7b7",
+                        StaffRole.HRManager       => "background:#ede9fe;color:#6d28d9",
+                        StaffRole.CustomerService => "background:#dbeafe;color:#1d4ed8",
+                        StaffRole.Cashier         => "background:#fef3c7;color:#b45309",
+                        StaffRole.ITSupport       => "background:#ccfbf1;color:#0f766e",
+                        StaffRole.DeliveryRider   => "background:#ffedd5;color:#c2410c",
+                        _                         => "background:#f3f4f6;color:#374151"
+                    };
+                }
+                <span class="pill" style="@roleStyle">@Model.Staff.Role</span>
+                @if (Model.Staff.IsActive && Model.Staff.EmploymentStatus == EmploymentStatus.Active)
+                { <span class="pill" style="background:#dcfce7;color:#15803d">Active</span> }
+                else
+                { <span class="pill" style="background:#fee2e2;color:#dc2626">@Model.Staff.EmploymentStatus</span> }
+                <a href="/Staff/PromoteStaff/@Model.Staff.Id" style="padding:.3rem .8rem;border-radius:8px;background:#f0fdf4;color:#15803d;font-size:.75rem;font-weight:700;text-decoration:none;border:1px solid #bbf7d0">
+                    <i class="fas fa-arrow-up me-1"></i>Promote
+                </a>
+                <form method="post" action="/Staff/SetStaffStatus" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Staff.Id"/>
+                    <input type="hidden" name="isActive" value="@(!Model.Staff.IsActive).ToString().ToLower()"/>
+                    <button type="submit" style="padding:.3rem .8rem;border-radius:8px;background:@(Model.Staff.IsActive?"#fef2f2":"#f0fdf4");color:@(Model.Staff.IsActive?"#dc2626":"#15803d");font-size:.75rem;font-weight:700;border:1px solid @(Model.Staff.IsActive?"#fecaca":"#bbf7d0");cursor:pointer">
+                        <i class="fas fa-@(Model.Staff.IsActive?"ban":"check") me-1"></i>@(Model.Staff.IsActive?"Deactivate":"Reactivate")
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-6 col-md-3"><div class="kpi-sm"><div class="n" style="color:#059669">₱@Model.Staff.DailySalaryRate.ToString("N0")</div><div class="l">Daily Rate</div></div></div>
+            <div class="col-6 col-md-3"><div class="kpi-sm"><div class="n">@Model.TotalHoursThisMonth.ToString("N1")</div><div class="l">Hours This Month</div></div></div>
+            <div class="col-6 col-md-3"><div class="kpi-sm"><div class="n" style="color:#059669">₱@Model.TotalEarningsThisMonth.ToString("N2")</div><div class="l">Earnings This Month</div></div></div>
+            <div class="col-6 col-md-3"><div class="kpi-sm"><div class="n" style="color:@(Model.WalletBalance>=0?"#059669":"#dc2626")">₱@Model.WalletBalance.ToString("N2")</div><div class="l">Wallet Balance</div></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ── DTR Section ── -->
+    <div class="col-lg-7">
+        <div class="sec-card">
+            <div class="sec-head">
+                <h5><i class="fas fa-clock text-success me-2"></i>DTR — @months[Model.SelectedMonth-1] @Model.SelectedYear</h5>
+                <form method="get" style="display:flex;gap:.4rem;align-items:center">
+                    <select name="month" class="form-ctrl" style="width:auto;padding:.3rem .5rem">
+                        @for(int m=1;m<=12;m++){<option value="@m" @@(m==Model.SelectedMonth?"selected":"")>@months[m-1]</option>}
+                    </select>
+                    <select name="year" class="form-ctrl" style="width:auto;padding:.3rem .5rem">
+                        @for(int y=DateTime.Now.Year;y>=DateTime.Now.Year-3;y--){<option value="@y" @@(y==Model.SelectedYear?"selected":"")>@y</option>}
+                    </select>
+                    <input type="hidden" name="id" value="@Model.Staff.Id"/>
+                    <button type="submit" class="btn-g">Go</button>
+                </form>
+            </div>
+
+            @if (TempData["DtrSuccess"] != null)
+            {
+                <div style="margin:.7rem 1rem;background:#dcfce7;border:1px solid #86efac;border-radius:9px;padding:.6rem .9rem;font-size:.82rem;color:#15803d">
+                    <i class="fas fa-check-circle me-1"></i>@TempData["DtrSuccess"]
+                </div>
+            }
+
+            <!-- ── Add DTR Form (shift-based) ── -->
+            <div style="padding:.9rem 1.2rem;border-bottom:1px solid #e5e7eb;background:#f9fafb">
+                <div style="font-size:.75rem;font-weight:800;color:#374151;margin-bottom:.7rem;text-transform:uppercase;letter-spacing:.04em">
+                    Add / Update DTR Entry
+                </div>
+                <form method="post" action="/Staff/AddDtrEntry">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="StaffAccountId" value="@Model.Staff.Id"/>
+
+                    <!-- Date + Shift + flags row -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-4">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Date</label>
+                            <input type="date" name="WorkDate" class="form-ctrl"
+                                   value="@Model.NewDtr.WorkDate.ToString("yyyy-MM-dd")"/>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Shift</label>
+                            <select name="Shift" id="shiftSelect" class="form-ctrl">
+                                <option value="Morning">🌅 Morning (08:00–12:00)</option>
+                                <option value="Afternoon">☀️ Afternoon (13:00–17:00)</option>
+                                <option value="Evening">🌙 Evening (18:00–22:00)</option>
+                                <option value="Overtime">⏰ Overtime</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-4 d-flex align-items-end gap-3 pb-1">
+                            <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:600;cursor:pointer">
+                                <input type="checkbox" name="IsAbsent" value="true" id="chkAbsent"/> Absent
+                            </label>
+                            <label style="display:flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:600;cursor:pointer">
+                                <input type="checkbox" name="IsHalfDay" value="true"/> Half Day
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Shift time-in / time-out blocks -->
+                    <div id="timeFieldsWrapper">
+
+                        <!-- Morning -->
+                        <div class="shift-block morning mb-2" id="block-Morning">
+                            <div style="font-size:.7rem;font-weight:800;color:#1d4ed8;margin-bottom:.5rem">🌅 Morning Time</div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time In</label>
+                                    <input type="time" name="MorningTimeIn" class="form-ctrl shift-time"/>
+                                </div>
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time Out</label>
+                                    <input type="time" name="MorningTimeOut" class="form-ctrl shift-time"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Afternoon -->
+                        <div class="shift-block afternoon mb-2 d-none" id="block-Afternoon">
+                            <div style="font-size:.7rem;font-weight:800;color:#92400e;margin-bottom:.5rem">☀️ Afternoon Time</div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time In</label>
+                                    <input type="time" name="AfternoonTimeIn" class="form-ctrl shift-time"/>
+                                </div>
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time Out</label>
+                                    <input type="time" name="AfternoonTimeOut" class="form-ctrl shift-time"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evening -->
+                        <div class="shift-block evening mb-2 d-none" id="block-Evening">
+                            <div style="font-size:.7rem;font-weight:800;color:#6d28d9;margin-bottom:.5rem">🌙 Evening Time</div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time In</label>
+                                    <input type="time" name="EveningTimeIn" class="form-ctrl shift-time"/>
+                                </div>
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time Out</label>
+                                    <input type="time" name="EveningTimeOut" class="form-ctrl shift-time"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Overtime -->
+                        <div class="shift-block overtime mb-2 d-none" id="block-Overtime">
+                            <div style="font-size:.7rem;font-weight:800;color:#b91c1c;margin-bottom:.5rem">⏰ Overtime</div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time In</label>
+                                    <input type="time" name="OvertimeTimeIn" class="form-ctrl shift-time"/>
+                                </div>
+                                <div class="col-6">
+                                    <label style="font-size:.68rem;color:#6b7280;font-weight:600">Time Out</label>
+                                    <input type="time" name="OvertimeTimeOut" class="form-ctrl shift-time"/>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Notes + Submit -->
+                    <div class="row g-2 mt-1">
+                        <div class="col-8">
+                            <label style="font-size:.68rem;color:#6b7280;font-weight:600">Notes (optional)</label>
+                            <input type="text" name="Notes" class="form-ctrl" placeholder="e.g. Work from home"/>
+                        </div>
+                        <div class="col-4 d-flex align-items-end">
+                            <button type="submit" class="btn-g w-100">
+                                <i class="fas fa-save me-1"></i>Save
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ── DTR Table ── -->
+            @if (!Model.DtrEntries.Any())
+            {
+                <div style="padding:1.8rem;text-align:center;color:#9ca3af;font-size:.85rem">
+                    No DTR entries for this month.
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto">
+                    <table class="tbl">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Shift</th>
+                                <th>🌅 Morning</th>
+                                <th>☀️ Afternoon</th>
+                                <th>🌙 Evening</th>
+                                <th>⏰ OT</th>
+                                <th>Total</th>
+                                <th>Flags</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in Model.DtrEntries)
+                            {
+                                <tr>
+                                    <td style="font-weight:700;white-space:nowrap">@d.WorkDate.ToString("ddd, MMM dd")</td>
+
+                                    @* Shift badge *@
+                                    <td>
+                                        @switch (d.Shift)
+                                        {
+                                            case ShiftType.Morning:
+                                                <span class="pill" style="background:#dbeafe;color:#1d4ed8">Morning</span>
+                                                break;
+                                            case ShiftType.Afternoon:
+                                                <span class="pill" style="background:#fef9c3;color:#92400e">Afternoon</span>
+                                                break;
+                                            case ShiftType.Evening:
+                                                <span class="pill" style="background:#ede9fe;color:#6d28d9">Evening</span>
+                                                break;
+                                            case ShiftType.Overtime:
+                                                <span class="pill" style="background:#fee2e2;color:#b91c1c">OT</span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    @* Morning *@
+                                    <td>
+                                        @if (d.MorningTimeIn.HasValue || d.MorningTimeOut.HasValue)
+                                        {
+                                            <span class="t-in">@d.MorningInDisplay</span><span class="t-arrow">→</span><span class="t-out">@d.MorningOutDisplay</span>
+                                            <br/><span class="t-hrs">@d.MorningHours hrs</span>
+                                        }
+                                        else { <span class="t-none">—</span> }
+                                    </td>
+
+                                    @* Afternoon *@
+                                    <td>
+                                        @if (d.AfternoonTimeIn.HasValue || d.AfternoonTimeOut.HasValue)
+                                        {
+                                            <span class="t-in">@d.AfternoonInDisplay</span><span class="t-arrow">→</span><span class="t-out">@d.AfternoonOutDisplay</span>
+                                            <br/><span class="t-hrs">@d.AfternoonHours hrs</span>
+                                        }
+                                        else { <span class="t-none">—</span> }
+                                    </td>
+
+                                    @* Evening *@
+                                    <td>
+                                        @if (d.EveningTimeIn.HasValue || d.EveningTimeOut.HasValue)
+                                        {
+                                            <span class="t-in">@d.EveningInDisplay</span><span class="t-arrow">→</span><span class="t-out">@d.EveningOutDisplay</span>
+                                            <br/><span class="t-hrs">@d.EveningHours hrs</span>
+                                        }
+                                        else { <span class="t-none">—</span> }
+                                    </td>
+
+                                    @* Overtime *@
+                                    <td>
+                                        @if (d.OvertimeTimeIn.HasValue || d.OvertimeTimeOut.HasValue)
+                                        {
+                                            <span class="t-in">@d.OvertimeInDisplay</span><span class="t-arrow">→</span><span class="t-out">@d.OvertimeOutDisplay</span>
+                                            <br/><span class="t-hrs">@d.OvertimeHours hrs</span>
+                                        }
+                                        else { <span class="t-none">—</span> }
+                                    </td>
+
+                                    @* Total *@
+                                    <td style="font-weight:800;color:#0369a1;white-space:nowrap">
+                                        @d.TotalHours.ToString("N1")h
+                                    </td>
+
+                                    @* Flags *@
+                                    <td>
+                                        @if (d.IsAbsent)      { <span class="pill" style="background:#fee2e2;color:#dc2626">Absent</span> }
+                                        else if (d.IsHalfDay) { <span class="pill" style="background:#e0f2fe;color:#0369a1">Half</span> }
+                                        else if (d.IsLate)    { <span class="pill" style="background:#fef3c7;color:#b45309">Late</span> }
+                                        else                  { <span style="color:#9ca3af;font-size:.75rem">—</span> }
+                                    </td>
+
+                                    @* Delete *@
+                                    <td>
+                                        <form method="post" action="/Staff/DeleteDtrEntry" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="dtrId" value="@d.Id"/>
+                                            <input type="hidden" name="staffId" value="@Model.Staff.Id"/>
+                                            <button type="submit" class="btn-del"
+                                                    onclick="return confirm('Delete this DTR entry?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#f9fafb">
+                                <td colspan="6" style="text-align:right;font-weight:800;font-size:.8rem;color:#374151;padding:.65rem .8rem">
+                                    Total Hours This Month:
+                                </td>
+                                <td style="font-weight:900;color:#059669;padding:.65rem .8rem">
+                                    @Model.TotalHoursThisMonth.ToString("N1")h
+                                </td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── Salary Section (unchanged) ── -->
+    <div class="col-lg-5">
+        <div class="sec-card">
+            <div class="sec-head">
+                <h5><i class="fas fa-wallet text-success me-2"></i>Salary Records</h5>
+                <span style="font-size:.8rem;font-weight:800;color:@(Model.WalletBalance>=0?"#15803d":"#dc2626")">
+                    Balance: ₱@Model.WalletBalance.ToString("N2")
+                </span>
+            </div>
+
+            @if (TempData["SalarySuccess"] != null)
+            {
+                <div style="margin:.7rem 1rem;background:#dcfce7;border:1px solid #86efac;border-radius:9px;padding:.6rem .9rem;font-size:.82rem;color:#15803d">
+                    <i class="fas fa-check-circle me-1"></i>@TempData["SalarySuccess"]
+                </div>
+            }
+
+            <!-- Add Salary Form -->
+            <div style="padding:.9rem 1.2rem;border-bottom:1px solid #e5e7eb;background:#f9fafb">
+                <div style="font-size:.75rem;font-weight:800;color:#374151;margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.04em">Add Transaction</div>
+                <form method="post" action="/Staff/AddSalaryRecord">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="StaffAccountId" value="@Model.Staff.Id"/>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Type</label>
+                            <select name="Type" class="form-ctrl">
+                                @foreach (var t in Enum.GetValues<SalaryTxType>()) { <option value="@t">@t</option> }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Amount (₱)</label>
+                            <input type="number" name="Amount" class="form-ctrl" step="0.01" min="0" placeholder="0.00"/>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Description</label>
+                            <input type="text" name="Description" class="form-ctrl" placeholder="e.g. Semi-monthly salary"/>
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Period Start</label>
+                            <input type="date" name="PeriodStart" class="form-ctrl"/>
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Period End</label>
+                            <input type="date" name="PeriodEnd" class="form-ctrl"/>
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Date</label>
+                            <input type="date" name="TransactionDate" class="form-ctrl" value="@Model.NewSalary.TransactionDate.ToString("yyyy-MM-dd")"/>
+                        </div>
+                        <div class="col-6">
+                            <label style="font-size:.7rem;font-weight:700;color:#6b7280">Ref No.</label>
+                            <input type="text" name="ReferenceNo" class="form-ctrl" placeholder="optional"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-g mt-2 w-100"><i class="fas fa-plus me-1"></i>Add Record</button>
+                </form>
+            </div>
+
+            <!-- Salary Records List -->
+            @if (!Model.SalaryRecords.Any())
+            {
+                <div style="padding:1.8rem;text-align:center;color:#9ca3af;font-size:.85rem">No salary records yet.</div>
+            }
+            else
+            {
+                <div style="max-height:420px;overflow-y:auto">
+                    @foreach (var r in Model.SalaryRecords)
+                    {
+                        <div style="padding:.75rem 1.2rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;gap:.5rem">
+                            <div style="flex:1;min-width:0">
+                                <div style="font-weight:700;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@r.Description</div>
+                                <div style="font-size:.7rem;color:#6b7280">@r.Type · @r.TransactionDate.ToString("MMM dd, yyyy")</div>
+                            </div>
+                            <div style="text-align:right;flex-shrink:0">
+                                <div class="@(r.IsCredit?"tx-credit":"tx-debit")">@(r.IsCredit?"+":"-")₱@r.Amount.ToString("N2")</div>
+                                <form method="post" action="/Staff/DeleteSalaryRecord" style="display:inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="recordId" value="@r.Id"/>
+                                    <input type="hidden" name="staffId" value="@Model.Staff.Id"/>
+                                    <button type="submit" class="btn-del mt-1" onclick="return confirm('Delete this record?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ── JS: show/hide shift block based on dropdown ── *@
+<script>
+    const sel    = document.getElementById('shiftSelect');
+    const absent = document.getElementById('chkAbsent');
+    const blocks = ['Morning','Afternoon','Evening','Overtime'];
+
+    function showShift(val) {
+        blocks.forEach(b => {
+            const el = document.getElementById('block-' + b);
+            if (el) el.classList.toggle('d-none', b !== val);
+        });
+    }
+
+    sel.addEventListener('change', () => showShift(sel.value));
+
+    absent.addEventListener('change', function () {
+        const wrapper = document.getElementById('timeFieldsWrapper');
+        wrapper.style.opacity  = this.checked ? '.35' : '1';
+        wrapper.style.pointerEvents = this.checked ? 'none' : '';
+    });
+
+    // Init
+    showShift(sel.value);
+</script>

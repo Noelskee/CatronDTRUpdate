@@ -1,0 +1,370 @@
+@{
+    ViewData["Title"] = "About Us — Catron Computer Technology";
+}
+
+<style>
+    /* ── About Page ─────────────────────────────────────────── */
+    .about-hero {
+        background: linear-gradient(135deg, var(--g900) 0%, var(--g800) 55%, #0a3a1a 100%);
+        position: relative;
+        overflow: hidden;
+        padding: 5rem 0 4.5rem;
+    }
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse 60% 80% at 80% 40%, rgba(34,197,94,.12), transparent 60%),
+                    radial-gradient(ellipse 40% 60% at 15% 70%, rgba(74,222,128,.08), transparent 55%);
+        pointer-events: none;
+    }
+    .about-hero::after {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        height: 64px;
+        background: linear-gradient(transparent, #fff);
+    }
+
+    .about-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        background: rgba(34,197,94,.15);
+        border: 1px solid rgba(34,197,94,.35);
+        color: var(--g200);
+        padding: .35rem 1rem;
+        border-radius: 100px;
+        font-size: .8rem;
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        letter-spacing: .04em;
+    }
+
+    .about-hero h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        font-weight: 900;
+        color: #fff;
+        line-height: 1.1;
+        letter-spacing: -.02em;
+    }
+    .about-hero h1 span { color: var(--g300); }
+    .about-hero p { color: rgba(255,255,255,.68); font-size: 1.05rem; max-width: 540px; line-height: 1.7; }
+
+    /* stat pills */
+    .stat-pill {
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.15);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        text-align: center;
+        backdrop-filter: blur(8px);
+    }
+    .stat-pill .num { font-family: 'Outfit', sans-serif; font-size: 1.75rem; font-weight: 900; color: var(--g300); line-height: 1; }
+    .stat-pill .lbl { font-size: .7rem; color: rgba(255,255,255,.5); margin-top: .25rem; letter-spacing: .04em; text-transform: uppercase; }
+
+    /* info cards */
+    .info-card {
+        background: #fff;
+        border: 1.5px solid var(--bdr);
+        border-radius: var(--radius-lg);
+        padding: 1.6rem;
+        height: 100%;
+        transition: box-shadow var(--tr), transform var(--tr), border-color var(--tr);
+    }
+    .info-card:hover { box-shadow: var(--shd-lg); transform: translateY(-4px); border-color: var(--g200); }
+    .info-icon {
+        width: 50px; height: 50px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, var(--g50), var(--g100));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; color: var(--g600);
+        margin-bottom: .9rem;
+        transition: background var(--tr), transform var(--tr);
+    }
+    .info-card:hover .info-icon { background: linear-gradient(135deg, var(--g500), var(--g700)); color: #fff; transform: rotate(-6deg) scale(1.1); }
+    .info-card h6 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; color: var(--txt); margin-bottom: .45rem; }
+
+    /* viber CTA */
+    .viber-cta {
+        background: linear-gradient(135deg, #7360f2, #5b3de8);
+        border-radius: var(--radius-lg);
+        padding: 1.4rem 1.8rem;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-decoration: none;
+        transition: transform var(--tr), box-shadow var(--tr);
+        box-shadow: 0 6px 24px rgba(115,96,242,.35);
+    }
+    .viber-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(115,96,242,.45); color: #fff; }
+    .viber-cta .vi-icon { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+    .viber-cta .vi-label { font-size: .75rem; opacity: .75; }
+    .viber-cta .vi-num { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 900; }
+
+    /* hours */
+    .hours-row { display: flex; justify-content: space-between; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--bdr); font-size: .875rem; }
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row .day { font-weight: 700; color: var(--txt2); }
+    .hours-row .time { color: var(--g700); font-weight: 600; }
+    .hours-row .closed-lbl { color: #ef4444; font-weight: 700; }
+    .hours-row.today-row .day { color: var(--g600); }
+    .today-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g500); display: inline-block; margin-right: 6px; animation: pulse-green 1.8s infinite; will-change: transform,opacity; }
+
+    /* service tags */
+    .service-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--g50); border: 1.5px solid var(--g200);
+        color: var(--g700); border-radius: 100px;
+        padding: .4rem 1rem; font-size: .82rem; font-weight: 700;
+        transition: background var(--tr), color var(--tr), transform var(--tr);
+    }
+    .service-tag:hover { background: var(--g500); border-color: var(--g500); color: #fff; transform: translateY(-2px); }
+
+    /* contact items */
+    .contact-item { display: flex; align-items: flex-start; gap: .85rem; padding: .75rem 0; border-bottom: 1px solid var(--bdr); }
+    .contact-item:last-child { border-bottom: none; }
+    .contact-item .ci-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--g50); border: 1.5px solid var(--g200); display: flex; align-items: center; justify-content: center; color: var(--g600); flex-shrink: 0; }
+    .contact-item .ci-label { font-size: .7rem; color: var(--txt3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .contact-item .ci-value { font-size: .88rem; font-weight: 600; color: var(--txt); }
+    .contact-item a.ci-value { color: var(--g600); text-decoration: none; }
+    .contact-item a.ci-value:hover { text-decoration: underline; }
+
+    /* map */
+    .map-wrap { border-radius: var(--radius-lg); overflow: hidden; border: 1.5px solid var(--bdr); box-shadow: var(--shd); }
+
+    /* section heading */
+    .sec-h { font-family: 'Outfit', sans-serif; font-size: 1.55rem; font-weight: 900; color: var(--txt); letter-spacing: -.01em; }
+    .sec-sub { color: var(--txt2); font-size: .9rem; margin-top: .2rem; }
+
+    /* hiring banner */
+    .hiring-banner {
+        background: linear-gradient(135deg, var(--g800), var(--g900));
+        border-radius: var(--radius-xl);
+        padding: 2.5rem 2rem;
+    }
+</style>
+
+<!-- ── HERO ──────────────────────────────────────────────────── -->
+<section class="about-hero">
+    <div class="container position-relative" style="z-index:1">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="about-badge"><i class="fas fa-store"></i> Cebu City, Philippines</div>
+                <h1>Your Trusted Tech Partner<br>in <span>Cebu</span></h1>
+                <p class="mt-3">
+                    <strong style="color:rgba(255,255,255,.9)">Very affordable with quality products.</strong><br>
+                    Catron Computer Technology delivers computers, peripherals, and tech services right to
+                    your door — with fast Viber response and reliable in-store support.
+                </p>
+                <div class="d-flex gap-2 flex-wrap mt-4">
+                    <a href="/Customer/Products" class="btn btn-brand px-4 py-2 fw-bold" style="font-family:'Outfit',sans-serif">
+                        <i class="fas fa-laptop me-2"></i>Shop Now
+                    </a>
+                    <a href="/Customer/Hiring" class="btn btn-outline-light px-4 py-2 fw-bold" style="font-family:'Outfit',sans-serif">
+                        <i class="fas fa-briefcase me-2"></i>We're Hiring
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="row g-3">
+                    <div class="col-6"><div class="stat-pill"><div class="num">45+</div><div class="lbl">Products</div></div></div>
+                    <div class="col-6"><div class="stat-pill"><div class="num">8</div><div class="lbl">Categories</div></div></div>
+                    <div class="col-6"><div class="stat-pill"><div class="num">6</div><div class="lbl">Days Open</div></div></div>
+                    <div class="col-6"><div class="stat-pill"><div class="num">$</div><div class="lbl">Affordable</div></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── BODY ──────────────────────────────────────────────────── -->
+<section class="py-5">
+    <div class="container">
+
+        <!-- Quick info cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <h6>Our Location</h6>
+                    <p class="text-muted small mb-0">
+                        #1188 Kimrose Residences<br>
+                        V. Rama Ave., Guadalupe<br>
+                        <strong>Cebu City, Philippines</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-clock"></i></div>
+                    <h6>Business Hours</h6>
+                    <p class="text-muted small mb-1">Mon – Sat: <strong style="color:var(--g700)">8:00 AM – 5:00 PM</strong></p>
+                    <p class="text-muted small mb-1">Sunday: <strong style="color:#ef4444">Closed</strong></p>
+                    <span class="badge" style="background:var(--g100);color:var(--g700);font-size:.73rem">
+                        <i class="fas fa-circle me-1" style="font-size:.45rem;vertical-align:middle"></i>Open Now
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                    <h6>Get in Touch Fast</h6>
+                    <p class="text-muted small mb-1">
+                        <i class="fab fa-viber me-1" style="color:#7360f2"></i>
+                        <a href="viber://chat?number=639085154932" style="color:var(--g600);font-weight:700">+63 908 515 4932</a>
+                    </p>
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-envelope me-1 text-muted"></i>
+                        <a href="mailto:cathy.catron18@gmail.com" style="color:var(--g600);font-weight:700">cathy.catron18&#64;gmail.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Viber CTA banner -->
+        <a href="viber://chat?number=639085154932" class="viber-cta mb-5">
+            <div class="vi-icon"><i class="fab fa-viber"></i></div>
+            <div class="flex-grow-1">
+                <div class="vi-label">Fast &amp; immediate response — message us on Viber</div>
+                <div class="vi-num">0908 515 4932</div>
+            </div>
+            <div class="ms-auto align-self-center opacity-75"><i class="fas fa-arrow-right fs-5"></i></div>
+        </a>
+
+        <div class="row g-5">
+
+            <!-- ── LEFT: Hours + Services ── -->
+            <div class="col-lg-6">
+                <h4 class="sec-h">Business Hours</h4>
+                <p class="sec-sub mb-3">We're open 6 days a week to serve you.</p>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    @{
+                        var today = DateTime.Now.DayOfWeek;
+                        var schedule = new[]
+                        {
+                                        ("Monday",    DayOfWeek.Monday,    "8:00 AM – 5:00 PM", false),
+                                        ("Tuesday",   DayOfWeek.Tuesday,   "8:00 AM – 5:00 PM", false),
+                                        ("Wednesday", DayOfWeek.Wednesday, "8:00 AM – 5:00 PM", false),
+                                        ("Thursday",  DayOfWeek.Thursday,  "8:00 AM – 5:00 PM", false),
+                                        ("Friday",    DayOfWeek.Friday,    "8:00 AM – 5:00 PM", false),
+                                        ("Saturday",  DayOfWeek.Saturday,  "8:00 AM – 5:00 PM", false),
+                                        ("Sunday",    DayOfWeek.Sunday,    "Closed",             true),
+                                        };
+                    }
+                    @foreach (var (name, dow, hours, closed) in schedule)
+                    {
+                        <div class="hours-row @(dow == today ? "today-row" : "")">
+                            <span class="day">
+                                @if (dow == today)
+                                {
+                                    <span class="today-dot"></span>
+                                }
+                                @name
+                                @if (dow == today)
+                                {
+                                    <span class="badge ms-1" style="background:var(--g100);color:var(--g700);font-size:.62rem">Today</span>
+                                }
+                            </span>
+                            @if (closed)
+                            {
+                                <span class="closed-lbl">Closed</span>
+                            }
+                            else
+                            {
+                                <span class="time">@hours</span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <h4 class="sec-h">Our Services</h4>
+                <p class="sec-sub mb-3">Flexible ways to shop and receive your order.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="service-tag"><i class="fas fa-truck"></i> Delivery</span>
+                    <span class="service-tag"><i class="fas fa-shield-virus"></i> Contactless Delivery</span>
+                    <span class="service-tag"><i class="fas fa-calendar-check"></i> Reservations</span>
+                    <span class="service-tag"><i class="fas fa-store"></i> In-Store Pickup</span>
+                    <span class="service-tag"><i class="fas fa-shopping-bag"></i> In-Store Shopping</span>
+                    <span class="service-tag"><i class="fas fa-tools"></i> Tech Repair</span>
+                    <span class="service-tag"><i class="fas fa-headset"></i> Customer Support</span>
+                </div>
+            </div>
+
+            <!-- ── RIGHT: Contact + Map ── -->
+            <div class="col-lg-6">
+                <h4 class="sec-h">Contact Information</h4>
+                <p class="sec-sub mb-3">Reach us through any of these channels.</p>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="contact-item">
+                        <div class="ci-icon"><i class="fab fa-viber" style="color:#7360f2"></i></div>
+                        <div>
+                            <div class="ci-label">Viber (Fast Response)</div>
+                            <a href="viber://chat?number=639085154932" class="ci-value">+63 908 515 4932</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="ci-icon"><i class="fas fa-phone"></i></div>
+                        <div>
+                            <div class="ci-label">Phone</div>
+                            <a href="tel:+639085154932" class="ci-value">0908 515 4932</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="ci-icon"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <div class="ci-label">Email</div>
+                            <a href="mailto:cathy.catron18@gmail.com" class="ci-value">cathy.catron18&#64;gmail.com</a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <div class="ci-label">Address</div>
+                            <span class="ci-value">#1188 Kimrose Residences, V. Rama Ave., Guadalupe, Cebu City</span>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="ci-icon"><i class="fas fa-tag"></i></div>
+                        <div>
+                            <div class="ci-label">Price Range</div>
+                            <span class="ci-value">$ — Very Affordable</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-wrap">
+                    <iframe src="https://maps.google.com/maps?q=Kimrose+Residences+V+Rama+Ave+Guadalupe+Cebu+City&output=embed"
+                            width="100%" height="230" style="border:0;display:block"
+                            allowfullscreen loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── HIRING BANNER ── -->
+        <div class="hiring-banner mt-5 d-flex flex-column flex-md-row align-items-center gap-4">
+            <div class="flex-grow-1">
+                <div class="about-badge mb-2"><i class="fas fa-briefcase"></i> Now Hiring</div>
+                <h3 class="text-white fw-bold mb-2" style="font-family:'Outfit',sans-serif;font-size:1.6rem">
+                    Join the Catron Team!
+                </h3>
+                <p class="mb-0" style="color:rgba(255,255,255,.65);max-width:520px">
+                    We're looking for passionate people to help us deliver quality tech products and
+                    great service to Cebu. Apply online in minutes — no complicated process.
+                </p>
+            </div>
+            <a href="/Customer/Hiring"
+               class="btn btn-brand btn-lg fw-bold px-5 flex-shrink-0"
+               style="font-family:'Outfit',sans-serif;white-space:nowrap;font-size:1rem">
+                <i class="fas fa-arrow-right me-2"></i>Apply Now
+            </a>
+        </div>
+
+    </div>
+</section>

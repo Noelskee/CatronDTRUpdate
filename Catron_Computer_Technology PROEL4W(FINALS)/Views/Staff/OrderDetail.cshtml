@@ -1,0 +1,153 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var sc = Model.Status switch {
+        OrderStatus.ToPay     => ("s-topay","#854d0e"),
+        OrderStatus.ToShip    => ("s-toship","#1d4ed8"),
+        OrderStatus.ToReceive => ("s-toreceive","#15803d"),
+        OrderStatus.Completed => ("s-completed","#374151"),
+        _                     => ("s-cancelled","#991b1b")
+    };
+}
+<style>
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;margin-bottom:1.3rem}
+.sec-head{padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.95rem;margin:0}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.3rem;border-bottom:1px solid #f3f4f6;font-size:.84rem}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:#6b7280;font-weight:600}
+.info-row .val{font-weight:700}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.6rem 1.2rem;text-align:left;font-size:.68rem;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #e5e7eb;background:#f9fafb}
+.tbl td{padding:.7rem 1.2rem;border-bottom:1px solid #f3f4f6;font-size:.84rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.pill{display:inline-flex;align-items:center;padding:.22rem .7rem;border-radius:100px;font-size:.68rem;font-weight:800}
+.s-topay{background:#fef9c3;color:#854d0e}.s-toship{background:#dbeafe;color:#1d4ed8}
+.s-toreceive{background:#dcfce7;color:#15803d}.s-completed{background:#f3f4f6;color:#374151}
+.s-cancelled{background:#fee2e2;color:#991b1b}
+.form-ctrl{padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.84rem;outline:none;transition:border .18s}
+.form-ctrl:focus{border-color:#1d4ed8}
+.btn-blue{padding:.5rem 1.1rem;border-radius:9px;background:#1d4ed8;color:#fff;font-size:.83rem;font-weight:700;border:none;cursor:pointer;transition:opacity .18s}
+.btn-blue:hover{opacity:.85}
+.track-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;flex-shrink:0}
+</style>
+
+<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1.3rem;flex-wrap:wrap">
+    <a href="/Staff/Orders" style="color:#6b7280;font-size:.83rem;text-decoration:none;font-weight:600"><i class="fas fa-arrow-left me-1"></i>Back to Orders</a>
+    <span style="color:#d1d5db">·</span>
+    <span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1rem">Order #@Model.Id</span>
+    <span class="pill @sc.Item1">@Model.Status</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <!-- Order Items -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <h5><i class="fas fa-shopping-cart me-2" style="color:#1d4ed8"></i>Order Items</h5>
+                <span style="font-size:.82rem;color:#6b7280">@Model.OrderItems.Count item(s)</span>
+            </div>
+            <table class="tbl">
+                <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+                <tbody>
+                @foreach (var oi in Model.OrderItems)
+                {
+                    <tr>
+                        <td>
+                            <div style="font-weight:700">@@(oi.Product?.Name ?? oi.ProductName ?? "—")</div>
+                            @@if (!string.IsNullOrEmpty(oi.Variant)){<div style="font-size:.72rem;color:#6b7280">@@oi.Variant</div>}
+                        </td>
+                        <td style="font-weight:700">×@oi.Quantity</td>
+                        <td>₱@oi.UnitPrice.ToString("N2")</td>
+                        <td style="font-weight:800;color:#059669">₱@((oi.Quantity*oi.UnitPrice).ToString("N2"))</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <div style="padding:.75rem 1.2rem;border-top:2px solid #e5e7eb;text-align:right">
+                <span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.1rem">Total: ₱@Model.TotalAmount.ToString("N2")</span>
+            </div>
+        </div>
+
+        <!-- Delivery Tracking -->
+        <div class="sec-card">
+            <div class="sec-head">
+                <h5><i class="fas fa-truck me-2" style="color:#059669"></i>Delivery Tracking</h5>
+            </div>
+            <div style="padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;background:#f9fafb">
+                <form method="post" action="/Staff/AddDeliveryTracking">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id"/>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <input type="text" name="trackingStatus" class="form-ctrl w-100" placeholder="Status (e.g. Shipped)"/>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="location" class="form-ctrl w-100" placeholder="Location"/>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="notes" class="form-ctrl w-100" placeholder="Notes"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-blue mt-2"><i class="fas fa-plus me-1"></i>Add Tracking Update</button>
+                </form>
+            </div>
+            @if (!Model.DeliveryTrackings.Any())
+            {<div style="padding:1.5rem;text-align:center;color:#9ca3af;font-size:.85rem">No tracking updates yet.</div>}
+            else
+            {
+                <div style="padding:.9rem 1.3rem">
+                @foreach (var t in Model.DeliveryTrackings.OrderByDescending(x=>x.TrackingTime))
+                {
+                    <div style="display:flex;gap:.8rem;align-items:flex-start;margin-bottom:.85rem">
+                        <div class="track-dot" style="margin-top:.3rem"></div>
+                        <div>
+                            <div style="font-weight:700;font-size:.86rem">@t.Status</div>
+                            @if (!string.IsNullOrEmpty(t.Location)){<div style="font-size:.76rem;color:#6b7280"><i class="fas fa-map-marker-alt me-1"></i>@t.Location</div>}
+                            @if (!string.IsNullOrEmpty(t.Notes)){<div style="font-size:.76rem;color:#6b7280">@t.Notes</div>}
+                            <div style="font-size:.72rem;color:#9ca3af">@t.TrackingTime.ToLocalTime().ToString("MMM dd, yyyy hh:mm tt")</div>
+                        </div>
+                    </div>
+                }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <!-- Customer Info -->
+        <div class="sec-card">
+            <div class="sec-head"><h5><i class="fas fa-user me-2" style="color:#6b7280"></i>Customer</h5></div>
+            <div class="info-row"><span class="lbl">Name</span><span class="val">@(Model.Customer?.FullName ?? "—")</span></div>
+            <div class="info-row"><span class="lbl">Email</span><span class="val" style="font-size:.8rem">@(Model.Customer?.Email ?? "—")</span></div>
+            <div class="info-row"><span class="lbl">Phone</span><span class="val">@@(Model.Customer?.Phone ?? "—")</span></div>
+            <div class="info-row"><span class="lbl">Address</span><span class="val" style="font-size:.8rem;text-align:right;max-width:60%">@@(Model.ShippingAddress ?? Model.Customer?.Address ?? "—")</span></div>
+        </div>
+
+        <!-- Order Info -->
+        <div class="sec-card">
+            <div class="sec-head"><h5><i class="fas fa-info-circle me-2" style="color:#6b7280"></i>Order Info</h5></div>
+            <div class="info-row"><span class="lbl">Order Date</span><span class="val">@Model.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")</span></div>
+            <div class="info-row"><span class="lbl">Payment</span><span class="val">@Model.PaymentMethod</span></div>
+            @@if (!string.IsNullOrEmpty(Model.Notes)){<div class="info-row"><span class="lbl">Notes</span><span class="val" style="font-size:.8rem">@@Model.Notes</span></div>}
+        </div>
+
+        <!-- Update Status -->
+        <div class="sec-card">
+            <div class="sec-head"><h5><i class="fas fa-sync me-2" style="color:#6b7280"></i>Update Status</h5></div>
+            <div style="padding:1rem 1.3rem">
+                <form method="post" action="/Staff/UpdateOrderStatus" style="display:flex;gap:.5rem">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@Model.Id"/>
+                    <select name="status" class="form-ctrl flex-1">
+                        @foreach (var s in Enum.GetValues<OrderStatus>())
+                        {<option value="@s" @@(s==Model.Status?"selected":"")>@s</option>}
+                    </select>
+                    <button type="submit" class="btn-blue">Update</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

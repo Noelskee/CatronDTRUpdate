@@ -1,0 +1,66 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.StaffAccount
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var roleStyle = Model.Role switch {
+        StaffRole.SuperAdmin      => "background:#064e3b;color:#6ee7b7",
+        StaffRole.HRManager       => "background:#ede9fe;color:#6d28d9",
+        StaffRole.CustomerService => "background:#dbeafe;color:#1d4ed8",
+        StaffRole.Cashier         => "background:#fef3c7;color:#b45309",
+        StaffRole.ITSupport       => "background:#ccfbf1;color:#0f766e",
+        StaffRole.DeliveryRider   => "background:#ffedd5;color:#c2410c",
+        StaffRole.TechnicianRepair=> "background:#e0e7ff;color:#4338ca",
+        _                         => "background:#f3f4f6;color:#374151"
+    };
+}
+<style>
+.profile-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;max-width:600px;margin:0 auto}
+.banner{height:100px;background:linear-gradient(135deg,#064e3b,#065f46 60%,#0f766e)}
+.pb{padding:0 1.8rem 1.6rem;margin-top:-44px}
+.av-xl{width:80px;height:80px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:2rem;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);border:3px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:.65rem 1.8rem;border-bottom:1px solid #f3f4f6;font-size:.84rem}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:#6b7280;font-weight:600}
+.info-row .val{font-weight:700}
+.pill{display:inline-flex;align-items:center;padding:.22rem .7rem;border-radius:100px;font-size:.7rem;font-weight:800}
+.sec-divider{height:1px;background:#e5e7eb;margin:0 1.8rem}
+</style>
+
+<div class="profile-card">
+    <div class="banner"></div>
+    <div class="pb">
+        <div style="display:flex;align-items:flex-end;gap:1rem;margin-bottom:1.2rem">
+            <div class="av-xl">@(Model.DisplayName.Length>0?Model.DisplayName[0].ToString().ToUpper():"?")</div>
+            <div style="padding-bottom:.3rem">
+                <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1.25rem">@Model.DisplayName</div>
+                <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.3rem">
+                    <span class="pill" style="@roleStyle">@Model.Role</span>
+                    @if (Model.IsActive && Model.EmploymentStatus == EmploymentStatus.Active)
+                    {<span class="pill" style="background:#dcfce7;color:#15803d">Active</span>}
+                    else{<span class="pill" style="background:#fee2e2;color:#dc2626">@Model.EmploymentStatus</span>}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sec-divider"></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-user me-2"></i>Username</span><span class="val">@@@Model.Username</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-envelope me-2"></i>Email</span><span class="val">@Model.Email</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-id-badge me-2"></i>Full Name</span><span class="val">@Model.FullName</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-briefcase me-2"></i>Role</span><span class="val">@Model.Role</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-peso-sign me-2"></i>Daily Rate</span><span class="val" style="color:#059669">₱@Model.DailySalaryRate.ToString("N0")/day</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-laptop-house me-2"></i>Work Mode</span><span class="val">@Model.WorkMode</span></div>
+    <div class="info-row"><span class="lbl"><i class="fas fa-calendar-plus me-2"></i>Start Date</span><span class="val">@@Model.StartDate.ToString("MMMM dd, yyyy")</span></div>
+    @if (Model.PromotedAt.HasValue)
+    {<div class="info-row"><span class="lbl"><i class="fas fa-arrow-up me-2"></i>Last Promoted</span><span class="val">@Model.PromotedAt.Value.ToLocalTime().ToString("MMM dd, yyyy")</span></div>}
+    @if (Model.JobApplication != null)
+    {<div class="info-row"><span class="lbl"><i class="fas fa-file-alt me-2"></i>Applied As</span><span class="val">@Model.JobApplication.AppliedPosition</span></div>}
+    <div style="padding:1rem 1.8rem;display:flex;gap:.6rem">
+        <a href="/Staff/MyDtr" style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem;border-radius:10px;background:#f0fdf4;color:#15803d;font-size:.82rem;font-weight:700;text-decoration:none;border:1px solid #bbf7d0">
+            <i class="fas fa-clock"></i>My DTR
+        </a>
+        <a href="/Staff/MySalary" style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem;border-radius:10px;background:#f0fdf4;color:#15803d;font-size:.82rem;font-weight:700;text-decoration:none;border:1px solid #bbf7d0">
+            <i class="fas fa-wallet"></i>My Salary
+        </a>
+    </div>
+</div>

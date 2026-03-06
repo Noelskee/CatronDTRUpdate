@@ -1,0 +1,117 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model StaffListViewModel
+@{
+    ViewData["Title"] = "All Staff";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+}
+<style>
+.hero{background:linear-gradient(135deg,#064e3b,#065f46 60%,#0f766e);border-radius:20px;padding:1.75rem 2rem;margin-bottom:1.5rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hero h3{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.3rem;margin:0}
+.hero p{color:rgba(255,255,255,.65);font-size:.85rem;margin:.3rem 0 0}
+.filter-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
+.f-btn{padding:.4rem .95rem;border-radius:100px;font-size:.78rem;font-weight:700;text-decoration:none;border:1.5px solid #e5e7eb;background:#fff;color:#374151;transition:all .18s}
+.f-btn:hover,.f-btn.on{background:#064e3b;color:#fff;border-color:#064e3b}
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden}
+.sec-head{padding:1rem 1.4rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.98rem;margin:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.65rem 1.2rem;text-align:left;font-size:.7rem;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #e5e7eb;background:#f9fafb}
+.tbl td{padding:.75rem 1.2rem;border-bottom:1px solid #f3f4f6;font-size:.84rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f9fafb}
+.av{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:.9rem;color:#fff;flex-shrink:0}
+.role-pill{padding:.2rem .6rem;border-radius:100px;font-size:.67rem;font-weight:800;display:inline-block}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:.35rem}
+.kpi{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1rem 1.2rem;transition:box-shadow .18s,transform .18s}
+.kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+.kpi .n{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;line-height:1}
+.kpi .l{font-size:.68rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+</style>
+
+<div class="hero">
+    <h3>👥 Staff Management</h3>
+    <p>@Model.TotalCount total staff · @Model.ActiveCount active</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@Model.TotalCount</div><div class="l">Total Staff</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@Model.ActiveCount</div><div class="l">Active</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@Model.CountByRole.Count</div><div class="l">Roles</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@(Model.TotalCount - Model.ActiveCount)</div><div class="l">Inactive</div></div></div>
+</div>
+
+<div class="filter-bar">
+    <a href="/Staff/StaffList" class="f-btn @(Model.Filter=="All"?"on":"")">All</a>
+    <a href="/Staff/StaffList?filter=Active" class="f-btn @(Model.Filter=="Active"?"on":"")">Active</a>
+    <a href="/Staff/StaffList?filter=Inactive" class="f-btn @(Model.Filter=="Inactive"?"on":"")">Inactive</a>
+    @foreach (var role in Enum.GetValues<StaffRole>())
+    {<a href="/Staff/StaffList?filter=@role" class="f-btn @(Model.Filter==role.ToString()?"on":"")">@role</a>}
+</div>
+
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-users text-success me-2"></i>Staff Members (@@Model.Staff.Count)</h5>
+        <a href="/Staff/Register" style="display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:9px;background:#064e3b;color:#fff;font-size:.78rem;font-weight:700;text-decoration:none">
+            <i class="fas fa-plus"></i>Add Staff
+        </a>
+    </div>
+    @if (!Model.Staff.Any())
+    {<div style="padding:2.5rem;text-align:center;color:#9ca3af;font-size:.87rem"><i class="fas fa-users fa-2x mb-3 d-block"></i>No staff found.</div>}
+    else
+    {
+        <div style="overflow-x:auto">
+        <table class="tbl">
+            <thead><tr>
+                <th>Staff</th><th>Role</th><th>Email</th><th>Daily Rate</th><th>Status</th><th>Start Date</th><th></th>
+            </tr></thead>
+            <tbody>
+            @{
+                var gradients = new[]{"linear-gradient(135deg,#16a34a,#15803d)","linear-gradient(135deg,#2563eb,#1d4ed8)","linear-gradient(135deg,#9333ea,#7e22ce)","linear-gradient(135deg,#ea580c,#c2410c)","linear-gradient(135deg,#0891b2,#0e7490)"};
+                int ci = 0;
+            }
+            @foreach (var s in Model.Staff)
+            {
+                var roleStyle = s.Role switch {
+                    StaffRole.SuperAdmin      => "background:#064e3b;color:#6ee7b7",
+                    StaffRole.HRManager       => "background:#ede9fe;color:#6d28d9",
+                    StaffRole.CustomerService => "background:#dbeafe;color:#1d4ed8",
+                    StaffRole.Cashier         => "background:#fef3c7;color:#b45309",
+                    StaffRole.ITSupport       => "background:#ccfbf1;color:#0f766e",
+                    StaffRole.DeliveryRider   => "background:#ffedd5;color:#c2410c",
+                    StaffRole.TechnicianRepair=> "background:#e0e7ff;color:#4338ca",
+                    _                         => "background:#f3f4f6;color:#374151"
+                };
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:.7rem">
+                            <div class="av" style="background:@gradients[ci++%gradients.Length]">@(s.DisplayName.Length>0?s.DisplayName[0].ToString().ToUpper():"?")</div>
+                            <div>
+                                <div style="font-weight:700">@s.DisplayName</div>
+                                <div style="font-size:.72rem;color:#6b7280">@@@s.Username</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="role-pill" style="@roleStyle">@s.Role</span></td>
+                    <td style="color:#6b7280">@s.Email</td>
+                    <td style="font-weight:700;color:#059669">₱@s.DailySalaryRate.ToString("N0")</td>
+                    <td>
+                        @if (s.IsActive && s.EmploymentStatus == EmploymentStatus.Active)
+                        {<span style="font-size:.78rem;font-weight:700;color:#15803d"><span class="status-dot" style="background:#22c55e"></span>Active</span>}
+                        else
+                        {<span style="font-size:.78rem;font-weight:700;color:#dc2626"><span class="status-dot" style="background:#ef4444"></span>@s.EmploymentStatus</span>}
+                    </td>
+                    <td style="color:#6b7280;font-size:.8rem">@@s.StartDate.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        <a href="/Staff/StaffDetail/@s.Id" style="padding:.35rem .8rem;border-radius:8px;background:#f0fdf4;color:#15803d;font-size:.75rem;font-weight:700;text-decoration:none;border:1px solid #bbf7d0">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

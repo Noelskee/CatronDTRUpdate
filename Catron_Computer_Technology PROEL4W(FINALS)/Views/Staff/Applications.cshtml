@@ -1,0 +1,111 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model JobApplicationsListViewModel
+@{
+    ViewData["Title"] = "Job Applications";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+}
+<style>
+.hero{background:linear-gradient(135deg,#4c1d95,#6d28d9 60%,#7c3aed);border-radius:20px;padding:1.75rem 2rem;margin-bottom:1.5rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hero h3{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.3rem;margin:0}
+.hero p{color:rgba(255,255,255,.65);font-size:.85rem;margin:.3rem 0 0}
+.kpi{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1rem 1.2rem;transition:box-shadow .18s,transform .18s}
+.kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+.kpi .n{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;line-height:1}
+.kpi .l{font-size:.68rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.filter-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.f-btn{padding:.38rem .9rem;border-radius:100px;font-size:.78rem;font-weight:700;text-decoration:none;border:1.5px solid #e5e7eb;background:#fff;color:#374151;transition:all .18s}
+.f-btn:hover,.f-btn.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden}
+.sec-head{padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.95rem;margin:0}
+.app-card{padding:1rem 1.3rem;border-bottom:1px solid #f3f4f6;transition:background .15s}
+.app-card:last-child{border-bottom:none}
+.app-card:hover{background:#fafafa}
+.pill{display:inline-flex;align-items:center;padding:.2rem .65rem;border-radius:100px;font-size:.68rem;font-weight:800}
+.b-pending{background:#fef9c3;color:#854d0e}
+.b-review{background:#e0f2fe;color:#075985}
+.b-hired{background:#dcfce7;color:#15803d}
+.b-shortlist{background:#ede9fe;color:#5b21b6}
+.b-rejected{background:#fee2e2;color:#991b1b}
+.b-withdrawn{background:#f3f4f6;color:#6b7280}
+.form-ctrl{padding:.38rem .65rem;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.82rem;outline:none;transition:border .18s}
+.form-ctrl:focus{border-color:#6d28d9}
+.btn-sm{padding:.38rem .8rem;border-radius:8px;font-size:.76rem;font-weight:700;border:none;cursor:pointer;transition:all .18s}
+</style>
+
+<div class="hero">
+    <h3>📋 Job Applications</h3>
+    <p>@Model.TotalCount total · @Model.PendingCount pending · @Model.HiredCount hired</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-4"><div class="kpi"><div class="n">@Model.TotalCount</div><div class="l">Total</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#854d0e">@Model.PendingCount</div><div class="l">Pending</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#15803d">@Model.HiredCount</div><div class="l">Hired</div></div></div>
+</div>
+
+<div class="filter-bar">
+    <a href="/Staff/Applications" class="f-btn @(Model.Filter=="All"?"on":"")">All</a>
+    @foreach (var s in Enum.GetValues<ApplicationStatus>())
+    {<a href="/Staff/Applications?filter=@s" class="f-btn @(Model.Filter==s.ToString()?"on":"")">@s</a>}
+</div>
+
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-user-tie me-2" style="color:#7c3aed"></i>Applications (@@Model.Applications.Count)</h5>
+    </div>
+    @if (!Model.Applications.Any())
+    {<div style="padding:2.5rem;text-align:center;color:#9ca3af;font-size:.87rem"><i class="fas fa-inbox fa-2x mb-3 d-block"></i>No applications found.</div>}
+    @foreach (var a in Model.Applications)
+    {
+        var bc = a.Status switch {
+            ApplicationStatus.Pending     => "b-pending",
+            ApplicationStatus.UnderReview => "b-review",
+            ApplicationStatus.Hired       => "b-hired",
+            ApplicationStatus.Shortlisted => "b-shortlist",
+            ApplicationStatus.Rejected    => "b-rejected",
+            _                             => "b-withdrawn"
+        };
+        <div class="app-card">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+                <div style="flex:1;min-width:200px">
+                    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem">
+                        <div style="font-weight:800;font-size:.92rem">@a.FullName</div>
+                        <span class="pill @bc">@a.Status</span>
+                        @if (a.StaffAccount != null){<span class="pill" style="background:#dcfce7;color:#15803d"><i class="fas fa-check me-1"></i>Registered</span>}
+                    </div>
+                    <div style="font-size:.78rem;color:#6b7280;display:flex;flex-wrap:wrap;gap:.8rem">
+                        <span><i class="fas fa-briefcase me-1"></i>@a.AppliedPosition</span>
+                        <span><i class="fas fa-envelope me-1"></i>@a.Email</span>
+                        <span><i class="fas fa-phone me-1"></i>@a.Phone</span>
+                        <span><i class="fas fa-calendar me-1"></i>@a.AppliedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(a.AdminNote))
+                    {<div style="margin-top:.4rem;font-size:.76rem;color:#6d28d9;background:#f5f3ff;padding:.3rem .6rem;border-radius:6px;display:inline-block"><i class="fas fa-sticky-note me-1"></i>@a.AdminNote</div>}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:.4rem;min-width:160px">
+                    <form method="post" action="/Staff/UpdateApplicationStatus">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@a.Id"/>
+                        <div style="display:flex;gap:.3rem;margin-bottom:.3rem">
+                            <select name="status" class="form-ctrl flex-1">
+                                @foreach (var s in Enum.GetValues<ApplicationStatus>())
+                                {<option value="@s" @@(s==a.Status?"selected":"")>@s</option>}
+                            </select>
+                            <button type="submit" class="btn-sm" style="background:#6d28d9;color:#fff">Update</button>
+                        </div>
+                        <input type="text" name="adminNote" class="form-ctrl w-100" placeholder="Admin note (optional)" value="@a.AdminNote"/>
+                    </form>
+                    @if (a.Status == ApplicationStatus.Hired && a.StaffAccount == null)
+                    {
+                        <a href="/Staff/Register?applicationId=@a.Id" style="display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.42rem;border-radius:8px;background:#dcfce7;color:#15803d;font-size:.76rem;font-weight:700;text-decoration:none;border:1px solid #86efac">
+                            <i class="fas fa-user-plus"></i>Create Account
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

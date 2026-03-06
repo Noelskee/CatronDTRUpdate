@@ -1,0 +1,83 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@{
+    ViewData["Title"] = "Orders";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var orders = Model as List<Catron_Computer_Technology_PROEL4W_FINALS_.Models.Order> ?? new();
+    var filter = ViewBag.Filter as string ?? "All";
+}
+<style>
+.hero{background:linear-gradient(135deg,#1e3a5f,#1d4ed8);border-radius:20px;padding:1.6rem 2rem;margin-bottom:1.4rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hero h3{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.2rem;margin:0}
+.hero p{color:rgba(255,255,255,.65);font-size:.83rem;margin:.25rem 0 0}
+.filter-bar{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.2rem}
+.f-btn{padding:.38rem .9rem;border-radius:100px;font-size:.78rem;font-weight:700;text-decoration:none;border:1.5px solid #e5e7eb;background:#fff;color:#374151;transition:all .18s}
+.f-btn:hover,.f-btn.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden}
+.sec-head{padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.95rem;margin:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.6rem 1.1rem;text-align:left;font-size:.68rem;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #e5e7eb;background:#f9fafb}
+.tbl td{padding:.7rem 1.1rem;border-bottom:1px solid #f3f4f6;font-size:.84rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f9fafb}
+.pill{display:inline-flex;align-items:center;padding:.2rem .6rem;border-radius:100px;font-size:.67rem;font-weight:800}
+.s-topay{background:#fef9c3;color:#854d0e}.s-toship{background:#dbeafe;color:#1d4ed8}
+.s-toreceive{background:#dcfce7;color:#15803d}.s-completed{background:#f3f4f6;color:#374151}
+.s-cancelled{background:#fee2e2;color:#991b1b}
+</style>
+
+<div class="hero">
+    <h3>📦 Orders</h3>
+    <p>@orders.Count order(s) · filter: @filter</p>
+</div>
+
+<div class="filter-bar">
+    <a href="/Staff/Orders" class="f-btn @(filter=="All"?"on":"")">All</a>
+    @foreach (var s in Enum.GetValues<OrderStatus>())
+    {<a href="/Staff/Orders?filter=@s" class="f-btn @(filter==s.ToString()?"on":"")">@s</a>}
+</div>
+
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-box text-primary me-2"></i>Orders (@orders.Count)</h5>
+    </div>
+    @if (!orders.Any())
+    {<div style="padding:2.5rem;text-align:center;color:#9ca3af;font-size:.87rem"><i class="fas fa-box-open fa-2x mb-3 d-block"></i>No orders found.</div>}
+    else
+    {
+        <div style="overflow-x:auto">
+        <table class="tbl">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var o in orders)
+            {
+                var sc = o.Status switch {
+                    OrderStatus.ToPay      => "s-topay",
+                    OrderStatus.ToShip     => "s-toship",
+                    OrderStatus.ToReceive  => "s-toreceive",
+                    OrderStatus.Completed  => "s-completed",
+                    _                      => "s-cancelled"
+                };
+                <tr>
+                    <td style="font-weight:800;color:#1d4ed8">#@o.Id</td>
+                    <td>
+                        <div style="font-weight:700">@(o.Customer?.FullName ?? "—")</div>
+                        <div style="font-size:.72rem;color:#6b7280">@(o.Customer?.Email ?? "")</div>
+                    </td>
+                    <td style="color:#6b7280">@o.OrderItems.Count item(s)</td>
+                    <td style="font-weight:800;color:#059669">₱@o.TotalAmount.ToString("N2")</td>
+                    <td><span class="pill @sc">@o.Status</span></td>
+                    <td style="color:#6b7280;font-size:.78rem">@o.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        <a href="/Staff/OrderDetail/@o.Id" style="padding:.35rem .8rem;border-radius:8px;background:#dbeafe;color:#1d4ed8;font-size:.75rem;font-weight:700;text-decoration:none">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

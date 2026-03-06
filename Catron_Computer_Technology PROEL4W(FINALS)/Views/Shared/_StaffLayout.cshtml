@@ -1,0 +1,441 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@{
+    var staffName = Context.Session.GetString("StaffName") ?? "Staff";
+    var roleStr = Context.Session.GetString("StaffRole") ?? "SalesAssociate";
+    Enum.TryParse<StaffRole>(roleStr, out var role);
+
+    var (roleLabel, roleHex) = role switch
+    {
+        StaffRole.SuperAdmin => ("Super Admin", "#064e3b"),
+        StaffRole.HRManager => ("HR Manager", "#7c3aed"),
+        StaffRole.CustomerService => ("Customer Service", "#0369a1"),
+        StaffRole.Cashier => ("Cashier", "#b45309"),
+        StaffRole.ITSupport => ("IT Support", "#0f766e"),
+        StaffRole.SalesAssociate => ("Sales Associate", "#16a34a"),
+        StaffRole.WarehouseStaff => ("Warehouse", "#374151"),
+        StaffRole.DeliveryRider => ("Delivery Rider", "#c2410c"),
+        StaffRole.TechnicianRepair => ("Technician", "#1d4ed8"),
+        _ => ("Staff", "#374151")
+    };
+
+    bool isHR = role == StaffRole.SuperAdmin || role == StaffRole.HRManager;
+    bool isOrder = role == StaffRole.CustomerService || role == StaffRole.Cashier || role == StaffRole.SuperAdmin;
+    bool isInv = role == StaffRole.ITSupport || role == StaffRole.SalesAssociate || role == StaffRole.WarehouseStaff || role == StaffRole.TechnicianRepair || role == StaffRole.SuperAdmin;
+    bool isDeliv = role == StaffRole.DeliveryRider || role == StaffRole.SuperAdmin;
+    bool isSuper = role == StaffRole.SuperAdmin;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] — Staff Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --g50: #f0fdf4;
+            --g100: #dcfce7;
+            --g500: #22c55e;
+            --g600: #16a34a;
+            --g700: #15803d;
+            --g800: #166534;
+            --g900: #14532d;
+            --txt: #111827;
+            --txt2: #374151;
+            --txt3: #6b7280;
+            --bdr: #e5e7eb;
+            --surf2: #f9fafb;
+            --shd: 0 1px 4px rgba(0,0,0,.06);
+            --shd-lg: 0 8px 24px rgba(0,0,0,.1);
+            --tr: .18s cubic-bezier(.16,1,.3,1);
+            --sb: 240px;
+            --role: @roleHex
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter',sans-serif;
+            background: #f3f4f6;
+            color: var(--txt);
+            display: flex;
+            min-height: 100vh
+        }
+
+        /* Sidebar */
+        .sb {
+            width: var(--sb);
+            flex-shrink: 0;
+            background: #fff;
+            border-right: 1px solid var(--bdr);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform var(--tr)
+        }
+
+        .sb-brand {
+            padding: 1.2rem 1.4rem;
+            border-bottom: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            gap: .7rem
+        }
+
+        .sb-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg,var(--g600),var(--g800));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: .9rem;
+            flex-shrink: 0
+        }
+
+        .sb-title {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .9rem;
+            color: var(--txt);
+            line-height: 1.1
+        }
+
+        .sb-sub {
+            font-size: .65rem;
+            color: var(--txt3);
+            font-weight: 500
+        }
+
+        .role-strip {
+            margin: .8rem .9rem .3rem;
+            padding: .45rem .85rem;
+            border-radius: 9px;
+            background: var(--role);
+            display: flex;
+            align-items: center;
+            gap: .45rem
+        }
+
+            .role-strip span {
+                font-family: 'Outfit',sans-serif;
+                font-weight: 800;
+                font-size: .75rem;
+                color: #fff
+            }
+
+        .sb-sect {
+            padding: .45rem .9rem .2rem;
+            font-size: .62rem;
+            font-weight: 800;
+            color: var(--txt3);
+            letter-spacing: .07em;
+            text-transform: uppercase
+        }
+
+        .sb-a {
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            padding: .55rem .9rem;
+            margin: .08rem .5rem;
+            border-radius: 9px;
+            font-size: .83rem;
+            font-weight: 600;
+            color: var(--txt2);
+            text-decoration: none;
+            transition: all var(--tr)
+        }
+
+            .sb-a i {
+                width: 18px;
+                text-align: center;
+                color: var(--txt3);
+                font-size: .85rem;
+                transition: color var(--tr)
+            }
+
+            .sb-a:hover {
+                background: var(--g50);
+                color: var(--g700)
+            }
+
+                .sb-a:hover i {
+                    color: var(--g500)
+                }
+
+            .sb-a.on {
+                background: var(--g100);
+                color: var(--g800);
+                font-weight: 700
+            }
+
+                .sb-a.on i {
+                    color: var(--g600)
+                }
+
+        .sb-bot {
+            margin-top: auto;
+            border-top: 1px solid var(--bdr);
+            padding: .9rem
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .65rem .7rem;
+            border-radius: 11px;
+            background: var(--surf2);
+            margin-bottom: .7rem
+        }
+
+        .u-av {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg,var(--g500),var(--g700));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .88rem;
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        .u-name {
+            font-weight: 700;
+            font-size: .8rem;
+            color: var(--txt);
+            line-height: 1
+        }
+
+        .u-role {
+            font-size: .68rem;
+            color: var(--txt3);
+            margin-top: .1rem
+        }
+
+        .btn-lo {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            padding: .55rem;
+            border-radius: 9px;
+            background: #fff;
+            border: 1.5px solid var(--bdr);
+            color: var(--txt2);
+            font-size: .8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all var(--tr)
+        }
+
+            .btn-lo:hover {
+                background: #fef2f2;
+                border-color: #fecaca;
+                color: #dc2626
+            }
+
+        /* Main */
+        .main {
+            margin-left: var(--sb);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh
+        }
+
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--bdr);
+            padding: .8rem 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50
+        }
+
+        .tb-title {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--txt)
+        }
+
+        .tb-badge {
+            padding: .25rem .75rem;
+            border-radius: 100px;
+            font-size: .7rem;
+            font-weight: 800;
+            background: var(--role);
+            color: #fff
+        }
+
+        .content {
+            padding: 1.6rem;
+            flex: 1
+        }
+
+        /* Mobile */
+        .ham {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: .45rem;
+            color: var(--txt);
+            font-size: 1.05rem
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.35);
+            z-index: 99
+        }
+
+        @@media(max-width:768px) {
+            .sb {
+                transform: translateX(-100%)
+            }
+
+                .sb.open {
+                    transform: translateX(0)
+                }
+
+            .main {
+                margin-left: 0
+            }
+
+            .ham {
+                display: block
+            }
+
+            .overlay.show {
+                display: block
+            }
+
+            .content {
+                padding: 1rem
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="ov" onclick="closeSb()"></div>
+
+    <nav class="sb" id="sb">
+        <div class="sb-brand">
+            <div class="sb-logo"><i class="fas fa-store"></i></div>
+            <div><div class="sb-title">Catron Tech</div><div class="sb-sub">Staff Portal</div></div>
+        </div>
+
+        <div class="role-strip">
+            <i class="fas fa-id-badge" style="color:rgba(255,255,255,.65);font-size:.8rem"></i>
+            <span>@roleLabel</span>
+        </div>
+
+        <div class="sb-sect">Main</div>
+        <a href="/Staff/Dashboard" class="sb-a"><i class="fas fa-home"></i>Dashboard</a>
+
+        @if (isOrder)
+        {
+            <div class="sb-sect">Orders</div>
+            <a href="/Staff/Orders" class="sb-a"><i class="fas fa-box"></i>All Orders</a>
+            <a href="/Staff/Orders?filter=ToPay" class="sb-a"><i class="fas fa-hourglass-half"></i>Pending Pay</a>
+            @if (role == StaffRole.CustomerService || isSuper)
+            {
+                <a href="/Staff/Orders?filter=ReturnRefund" class="sb-a"><i class="fas fa-undo"></i>Returns</a>
+            }
+        }
+
+        @if (isInv)
+        {
+            <div class="sb-sect">Inventory</div>
+            <a href="/Staff/Products" class="sb-a"><i class="fas fa-laptop"></i>Products</a>
+        }
+
+        @if (isDeliv)
+        {
+            <div class="sb-sect">Deliveries</div>
+            <a href="/Staff/Orders?filter=ToShip" class="sb-a"><i class="fas fa-truck"></i>To Ship</a>
+            <a href="/Staff/Orders?filter=ToReceive" class="sb-a"><i class="fas fa-map-marker-alt"></i>In Transit</a>
+        }
+
+        @if (isHR)
+        {
+            <div class="sb-sect">HR</div>
+            <a href="/Staff/StaffList" class="sb-a"><i class="fas fa-users"></i>All Staff</a>
+            <a href="/Staff/Applications" class="sb-a"><i class="fas fa-user-tie"></i>Applications</a>
+            @if (isSuper)
+            {
+                <a href="/Admin/Dashboard" class="sb-a"><i class="fas fa-tachometer-alt"></i>Admin Panel</a>
+            }
+        }
+
+        <div class="sb-sect">My Account</div>
+        <a href="/Staff/MyProfile" class="sb-a"><i class="fas fa-id-card"></i>My Profile</a>
+        <a href="/Staff/MyDtr" class="sb-a"><i class="fas fa-clock"></i>My DTR</a>
+        <a href="/Staff/MySalary" class="sb-a"><i class="fas fa-wallet"></i>My Salary</a>
+
+        <div class="sb-bot">
+            <div class="user-chip">
+                <div class="u-av">@(staffName.Length > 0 ? staffName[0].ToString().ToUpper() : "S")</div>
+                <div><div class="u-name">@staffName</div><div class="u-role">@roleLabel</div></div>
+            </div>
+            <a href="/Staff/Logout" class="btn-lo"><i class="fas fa-sign-out-alt"></i>Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="ham" onclick="openSb()"><i class="fas fa-bars"></i></button>
+                <div class="tb-title">@ViewData["Title"]</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="tb-badge">@roleLabel</span>
+                <span style="font-size:.8rem;color:var(--txt2);font-weight:600">@staffName</span>
+            </div>
+        </div>
+        <div class="content">
+            @if (TempData["Success"] != null)
+            {
+                <div style="background:#dcfce7;border:1px solid #86efac;border-radius:12px;padding:.8rem 1.1rem;margin-bottom:1.2rem;font-size:.86rem;color:#15803d;display:flex;align-items:center;gap:.5rem"><i class="fas fa-check-circle"></i>@TempData["Success"]</div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openSb()  { document.getElementById('sb').classList.add('open'); document.getElementById('ov').classList.add('show'); }
+        function closeSb() { document.getElementById('sb').classList.remove('open'); document.getElementById('ov').classList.remove('show'); }
+        document.querySelectorAll('.sb-a').forEach(a => {
+            try { if (new URL(a.href).pathname === location.pathname) a.classList.add('on'); } catch {}
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

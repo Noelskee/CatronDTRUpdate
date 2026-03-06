@@ -1,0 +1,388 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model StaffDeliveryDashboardViewModel
+@{
+    ViewData["Title"] = "Delivery Dashboard";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+}
+<style>
+    .hero {
+        background: linear-gradient(135deg,#7c2d12,#c2410c 60%,#ea580c);
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.5rem;
+        color: #fff;
+        position: relative;
+        overflow: hidden
+    }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            pointer-events: none
+        }
+
+        .hero h3 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            margin: 0
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.65);
+            font-size: .85rem;
+            margin: .3rem 0 0
+        }
+
+    .role-cap {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem .8rem;
+        border-radius: 100px;
+        background: rgba(255,255,255,.15);
+        font-size: .72rem;
+        font-weight: 700;
+        color: #fff;
+        margin-top: .5rem
+    }
+
+    .kpi {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.1rem 1.3rem;
+        transition: box-shadow .18s,transform .18s
+    }
+
+        .kpi:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,.1);
+            transform: translateY(-3px)
+        }
+
+        .kpi .n {
+            font-family: 'Outfit',sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .kpi .l {
+            font-size: .7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .2rem
+        }
+
+    .del-card {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 1.3rem;
+        transition: box-shadow .18s,transform .18s;
+        margin-bottom: .9rem
+    }
+
+        .del-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,.1);
+            transform: translateY(-2px)
+        }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: .22rem .65rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800
+    }
+
+    .s-toship {
+        background: #dbeafe;
+        color: #1d4ed8
+    }
+
+    .s-transit {
+        background: #dcfce7;
+        color: #15803d
+    }
+
+    .btn-sm-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .45rem .9rem;
+        border-radius: 9px;
+        font-size: .78rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .18s
+    }
+
+    .btn-view {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1.5px solid #e5e7eb
+    }
+
+        .btn-view:hover {
+            background: #e5e7eb;
+            color: #111827
+        }
+
+    .btn-map {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1.5px solid #86efac
+    }
+
+        .btn-map:hover {
+            background: #16a34a;
+            color: #fff;
+            border-color: #16a34a
+        }
+
+    .btn-delivered {
+        background: linear-gradient(135deg,#15803d,#16a34a);
+        color: #fff;
+        border: none;
+        padding: .5rem 1.1rem;
+        border-radius: 9px;
+        font-size: .8rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        transition: opacity .18s
+    }
+
+        .btn-delivered:hover {
+            opacity: .85
+        }
+
+    .btn-update {
+        background: #ffedd5;
+        color: #c2410c;
+        border: 1.5px solid #fdba74;
+        padding: .45rem .85rem;
+        border-radius: 9px;
+        font-size: .78rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        transition: all .18s
+    }
+
+        .btn-update:hover {
+            background: #c2410c;
+            color: #fff;
+            border-color: #c2410c
+        }
+
+    .form-ctrl {
+        padding: .42rem .65rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: .82rem;
+        outline: none;
+        transition: border .18s
+    }
+
+        .form-ctrl:focus {
+            border-color: #c2410c
+        }
+
+    .track-section {
+        background: #f9fafb;
+        border-radius: 11px;
+        padding: .9rem 1rem;
+        margin-top: .8rem;
+        border: 1px solid #e5e7eb
+    }
+
+    .track-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #22c55e;
+        flex-shrink: 0;
+        margin-top: .25rem
+    }
+</style>
+
+<div class="hero">
+    <h3>🏍️ Delivery Rider — @Model.Staff.DisplayName</h3>
+    <p>@DateTime.Now.ToString("dddd, MMMM dd yyyy")</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem">
+        <span class="role-cap"><i class="fas fa-map-marker-alt"></i>Can Update Tracking</span>
+        <span class="role-cap"><i class="fas fa-check-circle"></i>Can Mark as Delivered</span>
+        <span class="role-cap"><i class="fas fa-map"></i>GPS Navigation</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-4"><div class="kpi"><div class="n">@Model.TotalAssigned</div><div class="l">Assigned</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#16a34a">@Model.DeliveredToday</div><div class="l">Done Today</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#2563eb">@Model.InTransit</div><div class="l">In Transit</div></div></div>
+</div>
+
+<h5 style="font-family:'Outfit',sans-serif;font-weight:900;margin-bottom:1rem">
+    <i class="fas fa-route me-2" style="color:#c2410c"></i>Active Deliveries
+</h5>
+
+@if (!Model.ActiveDeliveries.Any())
+{
+    <div style="background:#fff;border:1.5px dashed #e5e7eb;border-radius:18px;padding:3rem;text-align:center;color:#9ca3af">
+        <i class="fas fa-motorcycle" style="font-size:2.5rem;display:block;margin-bottom:.8rem;opacity:.3"></i>
+        <div style="font-weight:700;font-size:.95rem">No active deliveries</div>
+        <div style="font-size:.82rem;margin-top:.3rem">Check back later for new assignments.</div>
+    </div>
+}
+
+@foreach (var o in Model.ActiveDeliveries)
+{
+    var pill = o.Status == OrderStatus.ToShip ? ("s-toship", "Ready to Pick Up") : ("s-transit", "In Transit");
+    var last = o.DeliveryTrackings?.OrderByDescending(t => t.TrackingTime).FirstOrDefault();
+    var addr = o.ShippingAddress ?? "";
+    var mapsUrl = $"https://www.google.com/maps/search/{Uri.EscapeDataString(addr)}";
+
+    <div class="del-card">
+        <!-- Order Header -->
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-2">
+            <div>
+                <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1rem">Order #@o.Id</div>
+                <div style="font-size:.8rem;color:#6b7280">@(o.Customer?.FullName) · @o.CreatedAt.ToString("MMM dd, HH:mm")</div>
+            </div>
+            <span class="status-pill @pill.Item1">@pill.Item2</span>
+        </div>
+
+        <!-- Address -->
+        <div style="background:#f9fafb;border-radius:11px;padding:.8rem 1rem;margin-bottom:.8rem">
+            <div style="display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.35rem">
+                <i class="fas fa-map-marker-alt" style="color:#c2410c;margin-top:.1rem;font-size:.85rem;flex-shrink:0"></i>
+                <span style="font-size:.83rem;font-weight:600">@(string.IsNullOrEmpty(addr) ? "No address provided" : addr)</span>
+            </div>
+            @if (o.Customer?.PhoneNumber != null)
+            {
+                <div style="display:flex;align-items:center;gap:.5rem">
+                    <i class="fas fa-phone" style="color:#6b7280;font-size:.78rem"></i>
+                    <a href="tel:@o.Customer.PhoneNumber" style="font-size:.8rem;color:#1d4ed8;font-weight:600">@o.Customer.PhoneNumber</a>
+                </div>
+            }
+        </div>
+
+        <!-- Items & last tracking -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.4rem">
+            <div style="font-size:.8rem;color:#6b7280">
+                <i class="fas fa-box me-1"></i>@o.OrderItems?.Count() item(s) ·
+                <span style="font-family:'Outfit',sans-serif;font-weight:800;color:#111827">₱@o.TotalAmount.ToString("N0")</span>
+            </div>
+            @if (last != null)
+            {
+                <div style="font-size:.75rem;color:#6b7280"><i class="fas fa-clock me-1"></i>Last: @last.Status @(last.Location != null ? "· " + last.Location : "")</div>
+            }
+        </div>
+
+        <!-- ── ACTION BUTTONS ── -->
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+            <a href="/Staff/OrderDetail/@o.Id" class="btn-sm-link btn-view"><i class="fas fa-eye"></i>View Details</a>
+            @if (!string.IsNullOrEmpty(addr))
+            {
+                <a href="@mapsUrl" target="_blank" class="btn-sm-link btn-map"><i class="fas fa-map"></i>Open Map</a>
+            }
+
+            @* Mark as Delivered (ToReceive → Completed) *@
+            @if (o.Status == OrderStatus.ToReceive)
+            {
+                <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@o.Id" />
+                    <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                    <button type="submit" class="btn-delivered" onclick="return confirm('Mark Order #@o.Id as Delivered?')">
+                        <i class="fas fa-check-circle"></i>Mark as Delivered
+                    </button>
+                </form>
+            }
+
+            @* Mark as Picked Up (ToShip → ToReceive) *@
+            @if (o.Status == OrderStatus.ToShip)
+            {
+                <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@o.Id" />
+                    <input type="hidden" name="status" value="@OrderStatus.ToReceive" />
+                    <button type="submit" class="btn-update" onclick="return confirm('Confirm you picked up Order #@o.Id?')">
+                        <i class="fas fa-motorcycle"></i>Picked Up — Out for Delivery
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- ── INLINE TRACKING UPDATE ── -->
+        <div class="track-section">
+            <div style="font-size:.74rem;font-weight:800;color:#374151;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem">
+                <i class="fas fa-satellite-dish me-1" style="color:#c2410c"></i>Add Tracking Update
+            </div>
+            <form method="post" action="/Staff/AddDeliveryTracking">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="orderId" value="@o.Id" />
+                <div class="row g-2">
+                    <div class="col-12 col-md-4">
+                        <select name="trackingStatus" class="form-ctrl w-100">
+                            <option value="Picked up from warehouse">Picked up from warehouse</option>
+                            <option value="Out for delivery">Out for delivery</option>
+                            <option value="Arrived at delivery point">Arrived at delivery point</option>
+                            <option value="Delivery attempted">Delivery attempted</option>
+                            <option value="Delivered successfully">Delivered successfully</option>
+                            <option value="Customer not available">Customer not available</option>
+                            <option value="Package returned to hub">Package returned to hub</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <input type="text" name="location" class="form-ctrl w-100" placeholder="Current location (e.g. Brgy. Lahug)" />
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <input type="text" name="notes" class="form-ctrl w-100" placeholder="Notes (optional)" />
+                    </div>
+                </div>
+                <button type="submit" class="btn-update mt-2">
+                    <i class="fas fa-satellite-dish"></i>Post Update
+                </button>
+            </form>
+
+            <!-- Recent tracking history for this order -->
+            @if (o.DeliveryTrackings?.Any() == true)
+            {
+                <div style="margin-top:.75rem;max-height:120px;overflow-y:auto">
+                    @foreach (var t in o.DeliveryTrackings.OrderByDescending(x => x.TrackingTime).Take(4))
+                    {
+                        <div style="display:flex;gap:.6rem;align-items:flex-start;margin-bottom:.5rem">
+                            <div class="track-dot"></div>
+                            <div>
+                                <div style="font-weight:700;font-size:.78rem">@t.Status</div>
+                                <div style="font-size:.7rem;color:#9ca3af">
+                                    @if (!string.IsNullOrEmpty(t.Location))
+                                    {
+                                        <span>@t.Location · </span>
+                                    }
+                                    @t.TrackingTime.ToLocalTime().ToString("MMM dd, hh:mm tt")
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}

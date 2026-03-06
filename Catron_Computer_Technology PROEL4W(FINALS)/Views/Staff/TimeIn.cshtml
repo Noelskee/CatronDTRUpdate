@@ -1,0 +1,394 @@
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels.DtrTimeInViewModel
+@{
+    ViewData["Title"] = "Clock In";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clock In — Catron Staff Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 40%, #047857 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .login-wrap {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        /* ── Top branding card — identical to Login ── */
+        .brand-card {
+            background: rgba(255,255,255,.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 20px 20px 0 0;
+            padding: 2rem 2rem 1.4rem;
+            text-align: center;
+            color: #fff;
+        }
+
+        .brand-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,.15);
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            margin-bottom: .9rem;
+        }
+
+        .brand-card h1 {
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: -.02em;
+            margin-bottom: .2rem;
+        }
+
+        .brand-card p {
+            font-size: .83rem;
+            opacity: .7;
+            margin: 0;
+        }
+
+        .live-pill {
+            display: inline-block;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 100px;
+            padding: .3rem 1.2rem;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            font-variant-numeric: tabular-nums;
+            margin-top: .8rem;
+            color: #fff;
+        }
+
+        /* ── Bottom form card — identical to Login ── */
+        .form-card {
+            background: #fff;
+            border-radius: 0 0 20px 20px;
+            padding: 1.8rem 2rem 2rem;
+            box-shadow: 0 24px 64px rgba(0,0,0,.22);
+        }
+
+        /* Staff info strip */
+        .staff-strip {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: .65rem .9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .staff-avatar {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg,#16a34a,#15803d);
+            border-radius: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .staff-name {
+            font-weight: 800;
+            font-size: .9rem;
+            color: #14532d;
+        }
+
+        .staff-role {
+            font-size: .72rem;
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        /* Labels */
+        .lbl {
+            font-size: .73rem;
+            font-weight: 800;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            display: block;
+            margin-bottom: .35rem;
+        }
+
+        /* Shift tabs grid */
+        .shift-tabs {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: .4rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .shift-tab {
+            padding: .6rem .4rem;
+            border-radius: 10px;
+            border: 1.5px solid #e5e7eb;
+            background: #f9fafb;
+            font-size: .78rem;
+            font-weight: 700;
+            color: #6b7280;
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s;
+            user-select: none;
+        }
+
+            .shift-tab:hover {
+                border-color: #16a34a;
+                color: #15803d;
+                background: #f0fdf4;
+            }
+
+            .shift-tab.active {
+                border-color: #16a34a;
+                background: #dcfce7;
+                color: #15803d;
+            }
+
+        .shift-sub {
+            font-size: .65rem;
+            font-weight: 600;
+            opacity: .7;
+            display: block;
+            margin-top: .1rem;
+        }
+
+        /* Time input */
+        .time-input {
+            width: 100%;
+            padding: .65rem .9rem;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+            transition: border .18s, box-shadow .18s;
+            color: #111827;
+            letter-spacing: 2px;
+        }
+
+            .time-input:focus {
+                border-color: #16a34a;
+                box-shadow: 0 0 0 3px rgba(22,163,74,.1);
+            }
+
+        /* Late warning */
+        .late-warn {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: 9px;
+            padding: .45rem .8rem;
+            font-size: .75rem;
+            color: #92400e;
+            font-weight: 600;
+            margin-top: .4rem;
+            display: none;
+        }
+
+        /* Submit button — same as Login */
+        .btn-submit {
+            width: 100%;
+            padding: .78rem;
+            border-radius: 10px;
+            background: linear-gradient(135deg,#16a34a,#15803d);
+            color: #fff;
+            font-family: 'Outfit',sans-serif;
+            font-size: .95rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            transition: opacity .18s, transform .12s;
+            margin-top: .6rem;
+            letter-spacing: .01em;
+        }
+
+            .btn-submit:hover {
+                opacity: .9;
+                transform: translateY(-1px);
+            }
+
+        /* Skip link */
+        .skip-link {
+            display: block;
+            text-align: center;
+            font-size: .78rem;
+            color: #9ca3af;
+            margin-top: .9rem;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .skip-link:hover {
+                color: #6b7280;
+            }
+
+        /* Success alert */
+        .alert-ok {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            padding: .6rem .9rem;
+            font-size: .82rem;
+            color: #15803d;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrap">
+
+        <!-- ── Branding (same as Login top card) ── -->
+        <div class="brand-card">
+            <div class="brand-icon">🏪</div>
+            <h1>Staff Portal</h1>
+            <p>Catron Computer Technology</p>
+            <div class="live-pill" id="liveClock">--:--:--</div>
+        </div>
+
+        <!-- ── Form card (same as Login bottom card) ── -->
+        <div class="form-card">
+
+            @if (TempData["DtrSuccess"] != null)
+            {
+                <div class="alert-ok">
+                    <i class="fas fa-check-circle me-1"></i>@TempData["DtrSuccess"]
+                </div>
+            }
+
+            <!-- Staff strip -->
+            <div class="staff-strip">
+                <div class="staff-avatar">
+                    @(Model.StaffName.Length > 0 ? Model.StaffName[0].ToString().ToUpper() : "?")
+                </div>
+                <div>
+                    <div class="staff-name">@Model.StaffName</div>
+                    <div class="staff-role">
+                        @Model.Role &nbsp;·&nbsp; @DateTime.Today.ToString("dddd, MMM dd yyyy")
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="TimeIn" method="post">
+                <input type="hidden" asp-for="StaffAccountId" />
+                <input type="hidden" asp-for="WorkDate" />
+                <input type="hidden" name="Shift" id="shiftValue" value="@Model.Shift" />
+
+                <!-- Shift tabs -->
+                <label class="lbl">Select Your Shift</label>
+                <div class="shift-tabs">
+                    <div class="shift-tab @(Model.Shift == ShiftType.Morning ? "active" : "")"
+                         data-shift="Morning" onclick="selectShift(this)">
+                        🌅 Morning <span class="shift-sub">08:00 – 12:00</span>
+                    </div>
+                    <div class="shift-tab @(Model.Shift == ShiftType.Afternoon ? "active" : "")"
+                         data-shift="Afternoon" onclick="selectShift(this)">
+                        ☀️ Afternoon <span class="shift-sub">13:00 – 17:00</span>
+                    </div>
+                    <div class="shift-tab @(Model.Shift == ShiftType.Evening ? "active" : "")"
+                         data-shift="Evening" onclick="selectShift(this)">
+                        🌙 Evening <span class="shift-sub">18:00 – 22:00</span>
+                    </div>
+                    <div class="shift-tab @(Model.Shift == ShiftType.Overtime ? "active" : "")"
+                         data-shift="Overtime" onclick="selectShift(this)">
+                        ⏰ Overtime <span class="shift-sub">Beyond shift</span>
+                    </div>
+                </div>
+
+                <!-- Time In -->
+                <div style="margin-bottom:1.1rem">
+                    <label class="lbl">Time In</label>
+                    <input asp-for="TimeIn"
+                           type="time"
+                           id="timeInField"
+                           class="time-input" />
+                    <div class="late-warn" id="lateWarn">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        After 08:15 AM — will be marked <strong>Late</strong>.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-sign-in-alt me-2"></i>Clock In &amp; Go to Dashboard
+                </button>
+            </form>
+
+            <a href="@Url.Action("Dashboard", "Staff")" class="skip-link">
+                Skip — Enter dashboard without clocking in →
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // ── Live clock (ticks every second) ──────────────────────
+        let _edited = false;
+
+        function tick() {
+            const now = new Date();
+            const hh  = String(now.getHours()).padStart(2,'0');
+            const mm  = String(now.getMinutes()).padStart(2,'0');
+            const ss  = String(now.getSeconds()).padStart(2,'0');
+            document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+            if (!_edited) {
+                document.getElementById('timeInField').value = `${hh}:${mm}`;
+                checkLate();
+            }
+        }
+        setInterval(tick, 1000);
+        tick();
+
+        document.getElementById('timeInField').addEventListener('change', () => {
+            _edited = true;
+            checkLate();
+        });
+
+        // ── Late warning ──────────────────────────────────────────
+        function checkLate() {
+            const shift = document.getElementById('shiftValue').value;
+            const time  = document.getElementById('timeInField').value;
+            const warn  = document.getElementById('lateWarn');
+            warn.style.display = (shift === 'Morning' && time > '08:15') ? 'block' : 'none';
+        }
+
+        // ── Shift tab click ───────────────────────────────────────
+        function selectShift(el) {
+            document.querySelectorAll('.shift-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('shiftValue').value = el.dataset.shift;
+            checkLate();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels.DtrTimeOutViewModel
+@{
+    ViewData["Title"] = "Clock Out";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clock Out — Catron Staff Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        body { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .clock-card { max-width: 460px; width: 100%; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+        .card-header-top { background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; padding: 2rem; text-align: center; }
+        .live-time { font-size: 2.8rem; font-weight: 700; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+        .info-box { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: .75rem; padding: 1rem; }
+    </style>
+</head>
+<body>
+<div class="clock-card mx-3">
+    <div class="card-header-top">
+        <div class="mb-2"><i class="bi bi-box-arrow-right fs-2"></i></div>
+        <h5 class="mb-0">Clocking Out, @Model.StaffName 👋</h5>
+        <div class="small opacity-75 mt-1">@Model.Role — @Model.WorkDate.ToString("dddd, MMMM dd yyyy")</div>
+        <div class="live-time mt-3" id="liveClock">--:--:--</div>
+    </div>
+
+    <div class="card-body bg-white p-4">
+
+        @* Summary of time-in *@
+        <div class="info-box mb-4">
+            <div class="row text-center">
+                <div class="col-6 border-end">
+                    <div class="small text-muted mb-1">Shift</div>
+                    <div class="fw-bold">
+                        @switch (Model.Shift)
+                        {
+                            case ShiftType.Morning:   <span>🌅 Morning</span>   break;
+                            case ShiftType.Afternoon: <span>☀️ Afternoon</span> break;
+                            case ShiftType.Evening:   <span>🌙 Evening</span>   break;
+                            case ShiftType.Overtime:  <span>⏰ Overtime</span>  break;
+                        }
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="small text-muted mb-1">Time In</div>
+                    <div class="fw-bold text-success">@Model.TimeInDisplay</div>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="TimeOut" method="post">
+            <input type="hidden" asp-for="StaffAccountId" />
+            <input type="hidden" asp-for="DtrEntryId" />
+            <input type="hidden" asp-for="Shift" />
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Time Out</label>
+                <input asp-for="TimeOut" type="time" class="form-control form-control-lg text-center"
+                       id="timeOutField" style="font-size:1.5rem; font-weight:700;" />
+                <span asp-validation-for="TimeOut" class="text-danger small"></span>
+                <div class="text-muted small mt-1">
+                    <i class="bi bi-info-circle"></i> Time is pre-filled with current time. Adjust if needed.
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-purple btn-lg"
+                        style="background:#7c3aed;color:white;border:none;">
+                    <i class="bi bi-box-arrow-right"></i> Clock Out & Logout
+                </button>
+                <a href="@Url.Action("SkipTimeOut", "Staff", new { area = "Staff" })"
+                   class="btn btn-outline-secondary btn-sm text-center">
+                    Skip Time Out & Logout
+                </a>
+                <a href="@Url.Action("Dashboard", "Staff", new { area = "Staff" })"
+                   class="btn btn-link btn-sm text-center text-muted">
+                    ← Go Back to Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function tick() {
+        const now = new Date();
+        const h   = String(now.getHours()).padStart(2, '0');
+        const m   = String(now.getMinutes()).padStart(2, '0');
+        const s   = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').textContent = `${h}:${m}:${s}`;
+
+        if (!window._timeEdited) {
+            document.getElementById('timeOutField').value = `${h}:${m}`;
+        }
+    }
+    setInterval(tick, 1000); tick();
+    document.getElementById('timeOutField').addEventListener('change', () => window._timeEdited = true);
+</script>
+</body>
+</html>

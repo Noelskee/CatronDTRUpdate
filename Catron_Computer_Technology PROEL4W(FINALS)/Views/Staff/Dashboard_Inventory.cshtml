@@ -1,0 +1,570 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model StaffInventoryDashboardViewModel
+@{
+    ViewData["Title"] = "Inventory Dashboard";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+
+    var role = Model.Staff.Role;
+    var (grad, emoji, roleTitle) = role switch
+    {
+        StaffRole.ITSupport => ("linear-gradient(135deg,#0f766e,#0891b2)", "💻", "IT Support"),
+        StaffRole.WarehouseStaff => ("linear-gradient(135deg,#374151,#1f2937)", "📦", "Warehouse Staff"),
+        StaffRole.TechnicianRepair => ("linear-gradient(135deg,#1d4ed8,#2563eb)", "🔧", "Technician / Repair"),
+        StaffRole.SalesAssociate => ("linear-gradient(135deg,#15803d,#16a34a)", "🏷️", "Sales Associate"),
+        _ => ("linear-gradient(135deg,#064e3b,#16a34a)", "🖥️", "Staff")
+    };
+
+    // Capability flags per role
+    bool canUpdateStock = role == StaffRole.WarehouseStaff || role == StaffRole.SuperAdmin;
+    bool canToggleActive = role == StaffRole.ITSupport || role == StaffRole.SuperAdmin;
+    bool canLogRepair = role == StaffRole.TechnicianRepair || role == StaffRole.SuperAdmin;
+    bool canViewPricing = role == StaffRole.SalesAssociate || role == StaffRole.SuperAdmin || role == StaffRole.ITSupport;
+}
+<style>
+    .hero {
+        background: @grad;
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.5rem;
+        color: #fff;
+        position: relative;
+        overflow: hidden
+    }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            pointer-events: none
+        }
+
+        .hero h3 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            margin: 0
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.65);
+            font-size: .85rem;
+            margin: .3rem 0 0
+        }
+
+    .role-cap {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem .8rem;
+        border-radius: 100px;
+        background: rgba(255,255,255,.15);
+        font-size: .72rem;
+        font-weight: 700;
+        color: #fff;
+        margin-top: .5rem
+    }
+
+    .kpi {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.1rem 1.3rem;
+        transition: box-shadow .18s,transform .18s
+    }
+
+        .kpi:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,.1);
+            transform: translateY(-3px)
+        }
+
+        .kpi .n {
+            font-family: 'Outfit',sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .kpi .l {
+            font-size: .7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .2rem
+        }
+
+    .sec-card {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 18px;
+        overflow: hidden;
+        margin-bottom: 1.4rem
+    }
+
+    .sec-head {
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+        .sec-head h5 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .98rem;
+            margin: 0
+        }
+
+    .prod-row {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        padding: .8rem 1.4rem;
+        border-bottom: 1px solid #f3f4f6;
+        transition: background .15s
+    }
+
+        .prod-row:last-child {
+            border-bottom: none
+        }
+
+        .prod-row:hover {
+            background: #f9fafb
+        }
+
+    .prod-img {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1.5px solid #e5e7eb;
+        flex-shrink: 0
+    }
+
+    .stock-ok {
+        background: #dcfce7;
+        color: #15803d;
+        padding: .18rem .6rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800
+    }
+
+    .stock-low {
+        background: #fef9c3;
+        color: #854d0e;
+        padding: .18rem .6rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800;
+        animation: pulse 1.5s infinite
+    }
+
+    .stock-zero {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: .18rem .6rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            opacity: 1
+        }
+
+        50% {
+            opacity: .55
+        }
+    }
+
+    .form-ctrl {
+        padding: .38rem .65rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: .82rem;
+        outline: none;
+        transition: border .18s;
+        background: #fff
+    }
+
+        .form-ctrl:focus {
+            border-color: #22c55e
+        }
+
+    .btn-action {
+        padding: .35rem .75rem;
+        border-radius: 8px;
+        font-size: .74rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all .18s;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem
+    }
+
+    .btn-green {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac
+    }
+
+        .btn-green:hover {
+            background: #16a34a;
+            color: #fff
+        }
+
+    .btn-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd
+    }
+
+        .btn-blue:hover {
+            background: #1d4ed8;
+            color: #fff
+        }
+
+    .btn-orange {
+        background: #ffedd5;
+        color: #c2410c;
+        border: 1px solid #fdba74
+    }
+
+        .btn-orange:hover {
+            background: #ea580c;
+            color: #fff
+        }
+
+    .cap-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .25rem .7rem;
+        border-radius: 100px;
+        font-size: .7rem;
+        font-weight: 800
+    }
+
+    .tbl {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+        .tbl th {
+            padding: .6rem 1.2rem;
+            text-align: left;
+            font-size: .68rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            border-bottom: 1.5px solid #e5e7eb;
+            background: #f9fafb
+        }
+
+        .tbl td {
+            padding: .7rem 1.2rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: .84rem;
+            vertical-align: middle
+        }
+
+        .tbl tr:last-child td {
+            border-bottom: none
+        }
+
+        .tbl tr:hover td {
+            background: #f9fafb
+        }
+</style>
+
+<div class="hero">
+    <h3>@emoji @roleTitle — @Model.Staff.DisplayName</h3>
+    <p>@DateTime.Now.ToString("dddd, MMMM dd yyyy")</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem">
+        @if (canUpdateStock)
+        {
+            <span class="role-cap"><i class="fas fa-boxes-stacked"></i>Can Update Stock</span>
+        }
+        @if (canToggleActive)
+        {
+            <span class="role-cap"><i class="fas fa-toggle-on"></i>Can Enable/Disable Products</span>
+        }
+        @if (canLogRepair)
+        {
+            <span class="role-cap"><i class="fas fa-screwdriver-wrench"></i>Can Log Repair Notes</span>
+        }
+        @if (canViewPricing)
+        {
+            <span class="role-cap"><i class="fas fa-tags"></i>Pricing Visible</span>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@Model.TotalProducts</div><div class="l">Products</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#d97706">@Model.LowStockCount</div><div class="l">Low Stock</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#dc2626">@Model.OutOfStockCount</div><div class="l">Out of Stock</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#7c3aed">@Model.TotalCategories</div><div class="l">Categories</div></div></div>
+</div>
+
+<!-- ══ LOW / OUT OF STOCK ══ -->
+<div class="sec-card">
+    <div class="sec-head">
+        <h5>
+            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+            @if (canUpdateStock)
+            {
+                <span>Low / Out of Stock — <span style="color:#15803d;font-size:.82rem">Update Stock Below</span></span>
+            }
+            else
+            {
+
+                <span>Low / Out of Stock</span>
+            }
+        </h5>
+        <a href="/Staff/Products" style="font-size:.78rem;color:#059669;font-weight:700;text-decoration:none">All Products →</a>
+    </div>
+
+    @if (!Model.LowStockProducts.Any())
+    {
+        <div style="padding:2rem;text-align:center;color:#9ca3af;font-size:.85rem">All products well-stocked! ✓</div>
+    }
+
+    @foreach (var p in Model.LowStockProducts)
+    {
+        var sc = p.Stock == 0 ? "stock-zero" : "stock-low";
+        var sl = p.Stock == 0 ? "OUT" : $"{p.Stock} left";
+        <div class="prod-row" style="flex-wrap:wrap;gap:.6rem">
+            @if (!string.IsNullOrEmpty(p.ImageUrl))
+            {
+                <img src="@p.ImageUrl" class="prod-img" alt="@p.Name" />
+            }
+            else
+            {
+
+                <div class="prod-img" style="background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af"><i class="fas fa-laptop"></i></div>
+            }
+
+            <div style="flex:1;min-width:120px">
+                <div style="font-weight:700;font-size:.88rem">@p.Name</div>
+                <div style="font-size:.72rem;color:#6b7280">@(p.Category?.Name)</div>
+                @if (canViewPricing)
+                {
+                    <div style="font-size:.75rem;color:#059669;font-weight:700">₱@p.Price.ToString("N2")</div>
+                }
+            </div>
+
+            <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+                <span class="@sc">@sl</span>
+
+                @* ── WAREHOUSE: inline stock update ── *@
+                @if (canUpdateStock)
+                {
+                    <form method="post" action="/Staff/UpdateProductStock" style="display:flex;gap:.35rem;align-items:center">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        <input type="number" name="newStock" class="form-ctrl" style="width:70px" value="@p.Stock" min="0" placeholder="Qty" />
+                        <button type="submit" class="btn-action btn-green"><i class="fas fa-save"></i>Save</button>
+                    </form>
+                }
+
+                @* ── IT SUPPORT: toggle active/inactive ── *@
+                @if (canToggleActive)
+                {
+                    <form method="post" action="/Staff/ToggleProductActive" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@p.Id" />
+                        <input type="hidden" name="isActive" value="@(!p.IsActive).ToString().ToLower()" />
+                        <button type="submit" class="btn-action @(p.IsActive ? "btn-orange" : "btn-green")">
+                            <i class="fas fa-@(p.IsActive ? "ban" : "check")"></i>@(p.IsActive ? "Disable" : "Enable")
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<!-- ══ ALL RECENT PRODUCTS ══ -->
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-laptop me-2" style="color:#059669"></i>Recent Products</h5>
+        @if (canLogRepair)
+        {
+            <span style="font-size:.76rem;color:#1d4ed8;font-weight:700"><i class="fas fa-screwdriver-wrench me-1"></i>Repair log available per product</span>
+        }
+    </div>
+
+    <div style="overflow-x:auto">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    @if (canViewPricing)
+                    {
+                        <th>Price</th>
+                    }
+                    <th>Stock</th>
+                    @if (canToggleActive)
+                    {
+                        <th>Status</th>
+                    }
+                    @if (canUpdateStock || canToggleActive || canLogRepair)
+                    {
+                        <th>Action</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.RecentProducts)
+                {
+                    var sc2 = p.Stock == 0 ? "stock-zero" : p.Stock <= 5 ? "stock-low" : "stock-ok";
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:.6rem">
+                                @if (!string.IsNullOrEmpty(p.ImageUrl))
+                                {
+                                    <img src="@p.ImageUrl" style="width:34px;height:34px;border-radius:7px;object-fit:cover;border:1px solid #e5e7eb" />
+                                }
+                                else
+                                {
+
+                                    <div style="width:34px;height:34px;border-radius:7px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af"><i class="fas fa-laptop"></i></div>
+                                }
+                                <div>
+                                    <div style="font-weight:700;font-size:.86rem">@p.Name</div>
+                                    @if (!string.IsNullOrEmpty(p.Brand))
+                                    {
+                                        <div style="font-size:.7rem;color:#9ca3af">@p.Brand</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td style="color:#6b7280;font-size:.8rem">@(p.Category?.Name ?? "—")</td>
+                        @if (canViewPricing)
+                        {
+                            <td style="font-weight:700;color:#059669">₱@p.Price.ToString("N2")</td>
+                        }
+                        <td><span class="@sc2">@(p.Stock == 0 ? "OUT" : p.Stock.ToString())</span></td>
+                        @if (canToggleActive)
+                        {
+                            <td>@if(p.IsActive){
+                            <span class="cap-badge" style="background:#dcfce7;color:#15803d">Active</span>
+                        }
+                        else
+                        {
+
+                            <span class="cap-badge" style="background:#fee2e2;color:#dc2626">Inactive</span>
+                        }
+    </td>
+                    }
+                    @if (canUpdateStock || canToggleActive || canLogRepair)
+                    {
+                        <td>
+                            <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+                                @if (canUpdateStock)
+                                {
+                                    <form method="post" action="/Staff/UpdateProductStock" style="display:flex;gap:.3rem;align-items:center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="number" name="newStock" class="form-ctrl" style="width:64px" value="@p.Stock" min="0" />
+                                        <button type="submit" class="btn-action btn-green"><i class="fas fa-save"></i></button>
+                                    </form>
+                                }
+                                @if (canToggleActive)
+                                {
+                                    <form method="post" action="/Staff/ToggleProductActive" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="hidden" name="isActive" value="@(!p.IsActive).ToString().ToLower()" />
+                                        <button type="submit" class="btn-action @(p.IsActive ? "btn-orange" : "btn-green")">
+                                            <i class="fas fa-@(p.IsActive ? "ban" : "check")"></i>
+                                        </button>
+                                    </form>
+                                }
+                                @if (canLogRepair)
+                                {
+                                    <button type="button" class="btn-action btn-blue" onclick="openRepair(@p.Id,'@p.Name.Replace("'", "\\'")')">
+                                        <i class="fas fa-screwdriver-wrench"></i>Log Repair
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    }
+                </tr>
+                                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* ── TECHNICIAN: Repair Log Modal ── *@
+@if (canLogRepair)
+{
+    <div id="repairModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center">
+        <div style="background:#fff;border-radius:18px;padding:1.8rem;width:100%;max-width:480px;margin:1rem;box-shadow:0 24px 60px rgba(0,0,0,.2)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem">
+                <div style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1rem">🔧 Log Repair / Service</div>
+                <button onclick="closeRepair()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:#6b7280"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="repairProductName" style="font-size:.82rem;color:#6b7280;margin-bottom:1rem;padding:.5rem .75rem;background:#f9fafb;border-radius:8px"></div>
+            <form method="post" action="/Staff/LogRepairNote">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" id="repairProductId" />
+                <div style="margin-bottom:.8rem">
+                    <label style="font-size:.76rem;font-weight:700;color:#374151;display:block;margin-bottom:.35rem">Issue Description</label>
+                    <textarea name="issue" rows="3" style="width:100%;padding:.55rem .85rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.85rem;outline:none;resize:vertical" placeholder="Describe the issue or repair done..."></textarea>
+                </div>
+                <div style="margin-bottom:.8rem">
+                    <label style="font-size:.76rem;font-weight:700;color:#374151;display:block;margin-bottom:.35rem">Action Taken</label>
+                    <input type="text" name="actionTaken" style="width:100%;padding:.55rem .85rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.85rem;outline:none" placeholder="e.g. Replaced thermal paste, cleaned fans" />
+                </div>
+                <div class="row g-2" style="margin-bottom:.8rem">
+                    <div class="col-6">
+                        <label style="font-size:.76rem;font-weight:700;color:#374151;display:block;margin-bottom:.35rem">Status</label>
+                        <select name="repairStatus" style="width:100%;padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.84rem;outline:none">
+                            <option value="Received">Received for Repair</option>
+                            <option value="InProgress">In Progress</option>
+                            <option value="Repaired">Repaired</option>
+                            <option value="Unrepairable">Unrepairable</option>
+                            <option value="Returned">Returned to Customer</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label style="font-size:.76rem;font-weight:700;color:#374151;display:block;margin-bottom:.35rem">Cost (₱)</label>
+                        <input type="number" name="repairCost" step="0.01" min="0" style="width:100%;padding:.5rem .75rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.84rem;outline:none" placeholder="0.00" />
+                    </div>
+                </div>
+                <div style="margin-bottom:1rem">
+                    <label style="font-size:.76rem;font-weight:700;color:#374151;display:block;margin-bottom:.35rem">Customer Name (if applicable)</label>
+                    <input type="text" name="customerName" style="width:100%;padding:.55rem .85rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.85rem;outline:none" placeholder="Walk-in customer name" />
+                </div>
+                <button type="submit" style="width:100%;padding:.7rem;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-family:'Outfit',sans-serif;font-weight:900;font-size:.92rem;border:none;cursor:pointer">
+                    <i class="fas fa-save me-2"></i>Submit Repair Log
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        function openRepair(id, name) {
+            document.getElementById('repairProductId').value = id;
+            document.getElementById('repairProductName').textContent = '📦 ' + name;
+            document.getElementById('repairModal').style.display = 'flex';
+        }
+        function closeRepair() {
+            document.getElementById('repairModal').style.display = 'none';
+        }
+    </script>
+}

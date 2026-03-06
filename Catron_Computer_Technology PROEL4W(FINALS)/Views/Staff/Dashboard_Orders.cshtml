@@ -1,0 +1,467 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model StaffOrderDashboardViewModel
+@{
+    ViewData["Title"] = "Orders Dashboard";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+
+    var role = Model.Staff.Role;
+    bool isCS = role == StaffRole.CustomerService || role == StaffRole.SuperAdmin;
+    bool isCashier = role == StaffRole.Cashier;
+
+    // Capability flags
+    bool canUpdateStatus = isCS;                        // CustomerService & SuperAdmin
+    bool canConfirmPay = isCashier || isCS;           // Cashier can mark ToPay → ToShip
+    bool canHandleReturn = isCS;                        // CustomerService only
+    bool canViewAll = isCS || isCashier;
+
+    var heroGrad = isCashier
+        ? "linear-gradient(135deg,#92400e,#b45309)"
+        : "linear-gradient(135deg,#1e3a5f,#1d4ed8)";
+    var roleTitle = isCashier ? "💰 Cashier" : "📦 Customer Service";
+}
+<style>
+    .hero {
+        background: @heroGrad;
+        border-radius: 20px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.5rem;
+        color: #fff;
+        position: relative;
+        overflow: hidden
+    }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            pointer-events: none
+        }
+
+        .hero h3 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            margin: 0
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.65);
+            font-size: .85rem;
+            margin: .3rem 0 0
+        }
+
+    .role-cap {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem .8rem;
+        border-radius: 100px;
+        background: rgba(255,255,255,.15);
+        font-size: .72rem;
+        font-weight: 700;
+        color: #fff;
+        margin-top: .5rem
+    }
+
+    .kpi {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.1rem 1.3rem;
+        transition: box-shadow .18s,transform .18s
+    }
+
+        .kpi:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,.1);
+            transform: translateY(-3px)
+        }
+
+        .kpi .n {
+            font-family: 'Outfit',sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .kpi .l {
+            font-size: .7rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .2rem
+        }
+
+    .q-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .6rem 1.1rem;
+        border-radius: 11px;
+        font-size: .82rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all .18s;
+        border: 1.5px solid transparent
+    }
+
+    .sec-card {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 18px;
+        overflow: hidden;
+        margin-bottom: 1.4rem
+    }
+
+    .sec-head {
+        padding: 1rem 1.4rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between
+    }
+
+        .sec-head h5 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .98rem;
+            margin: 0
+        }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: .22rem .65rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800
+    }
+
+    .s-topay {
+        background: #fef9c3;
+        color: #854d0e
+    }
+
+    .s-toship {
+        background: #dbeafe;
+        color: #1d4ed8
+    }
+
+    .s-toreceive {
+        background: #dcfce7;
+        color: #15803d
+    }
+
+    .s-completed {
+        background: #f3f4f6;
+        color: #374151
+    }
+
+    .s-return {
+        background: #fee2e2;
+        color: #991b1b
+    }
+
+    .s-cancelled {
+        background: #f3f4f6;
+        color: #6b7280
+    }
+
+    .form-ctrl {
+        padding: .38rem .65rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: .82rem;
+        outline: none;
+        transition: border .18s
+    }
+
+        .form-ctrl:focus {
+            border-color: #3b82f6
+        }
+
+    .btn-action {
+        padding: .35rem .75rem;
+        border-radius: 8px;
+        font-size: .74rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all .18s;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem
+    }
+
+    .btn-green {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac
+    }
+
+        .btn-green:hover {
+            background: #16a34a;
+            color: #fff
+        }
+
+    .btn-amber {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fcd34d
+    }
+
+        .btn-amber:hover {
+            background: #d97706;
+            color: #fff
+        }
+
+    .btn-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd
+    }
+
+        .btn-blue:hover {
+            background: #1d4ed8;
+            color: #fff
+        }
+
+    .btn-red {
+        background: #fee2e2;
+        color: #dc2626;
+        border: 1px solid #fca5a5
+    }
+
+        .btn-red:hover {
+            background: #dc2626;
+            color: #fff
+        }
+
+    .readonly-note {
+        background: #f9fafb;
+        border: 1px dashed #e5e7eb;
+        border-radius: 8px;
+        padding: .4rem .7rem;
+        font-size: .74rem;
+        color: #9ca3af;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem
+    }
+</style>
+
+<div class="hero">
+    <h3>@roleTitle — @Model.Staff.DisplayName</h3>
+    <p>@DateTime.Now.ToString("dddd, MMMM dd yyyy")</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem">
+        @if (canConfirmPay)
+        {
+            <span class="role-cap"><i class="fas fa-check-circle"></i>Can Confirm Payment</span>
+        }
+        @if (canUpdateStatus)
+        {
+            <span class="role-cap"><i class="fas fa-sync"></i>Can Update Order Status</span>
+        }
+        @if (canHandleReturn)
+        {
+            <span class="role-cap"><i class="fas fa-undo"></i>Can Process Returns</span>
+        }
+        @if (isCashier)
+        {
+            <span class="role-cap"><i class="fas fa-eye"></i>View Only (except payment)</span>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n">@Model.TotalOrders</div><div class="l">Total Orders</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#d97706">@Model.PendingOrders</div><div class="l">Pending</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#16a34a">@Model.CompletedToday</div><div class="l">Done Today</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="n" style="color:#dc2626">@Model.ReturnRequests</div><div class="l">Returns</div></div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.4rem">
+    @foreach (var (href, ico, lbl, bg, fg) in new[]{
+        ("/Staff/Orders?filter=ToPay",     "fas fa-hourglass-half","Pending Pay",   "#fef9c3","#854d0e"),
+        ("/Staff/Orders?filter=ToShip",    "fas fa-box",           "Ready to Ship", "#dbeafe","#1d4ed8"),
+        ("/Staff/Orders?filter=ToReceive", "fas fa-truck",         "In Transit",    "#dcfce7","#15803d"),
+        ("/Staff/Orders",                  "fas fa-list",          "All Orders",    "#f3f4f6","#374151"),
+        })
+    {
+        <a href="@href" class="q-btn" style="background:@bg;color:@fg"><i class="@ico"></i>@lbl</a>
+    }
+    @if (canHandleReturn)
+    {
+        <a href="/Staff/Orders?filter=ReturnRefund" class="q-btn" style="background:#fee2e2;color:#991b1b"><i class="fas fa-undo"></i>Returns</a>
+    }
+</div>
+
+<!-- ══ CASHIER: Pending Payment Quick-Confirm ══ -->
+@if (isCashier)
+{
+    var pendingPay = Model.RecentOrders.Where(o => o.Status == OrderStatus.ToPay).ToList();
+    @if (pendingPay.Any())
+    {
+        <div class="sec-card">
+            <div class="sec-head">
+                <h5><i class="fas fa-cash-register me-2" style="color:#b45309"></i>Pending Payment — Confirm at Counter</h5>
+                <span style="font-size:.78rem;color:#b45309;font-weight:700">@pendingPay.Count awaiting</span>
+            </div>
+            @foreach (var o in pendingPay)
+            {
+                <div style="padding:.85rem 1.4rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+                    <div>
+                        <div style="font-weight:800;font-size:.9rem">Order #@o.Id — @(o.Customer?.FullName ?? "Guest")</div>
+                        <div style="font-size:.76rem;color:#6b7280">@o.PaymentMethod · @o.CreatedAt.ToString("MMM dd, HH:mm")</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.6rem">
+                        <span style="font-family:'Outfit',sans-serif;font-weight:900;color:#059669">₱@o.TotalAmount.ToString("N2")</span>
+                        <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <input type="hidden" name="status" value="@OrderStatus.ToShip" />
+                            <button type="submit" class="btn-action btn-amber" onclick="return confirm('Confirm payment received for Order #@o.Id?')">
+                                <i class="fas fa-check"></i>Confirm Payment
+                            </button>
+                        </form>
+                        <a href="/Staff/OrderDetail/@o.Id" class="btn-action btn-blue"><i class="fas fa-eye"></i>View</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+<!-- ══ RECENT ORDERS TABLE ══ -->
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-box me-2" style="color:#3b82f6"></i>Recent Orders</h5>
+        <a href="/Staff/Orders" style="font-size:.78rem;color:#2563eb;font-weight:700;text-decoration:none">View All →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr style="background:#f9fafb">
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">ORDER</th>
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">CUSTOMER</th>
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">DATE</th>
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">STATUS</th>
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">AMOUNT</th>
+                    <th style="font-size:.72rem;padding:.7rem 1rem;color:#6b7280">ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.RecentOrders.Any())
+                {
+                    <tr><td colspan="6" style="padding:2rem;text-align:center;color:#9ca3af">No orders yet.</td></tr>
+                }
+                @foreach (var o in Model.RecentOrders)
+                {
+                    var sc = o.Status switch
+                    {
+                        OrderStatus.ToPay => "s-topay",
+                        OrderStatus.ToShip => "s-toship",
+                        OrderStatus.ToReceive => "s-toreceive",
+                        OrderStatus.Completed => "s-completed",
+                        OrderStatus.ReturnRefund => "s-return",
+                        _ => "s-cancelled"
+                    };
+                    <tr>
+                        <td style="padding:.7rem 1rem;font-weight:700;font-size:.85rem">#@o.Id</td>
+                        <td style="padding:.7rem 1rem;font-size:.85rem">@(o.Customer?.FullName ?? "Guest")</td>
+                        <td style="padding:.7rem 1rem;font-size:.78rem;color:#6b7280">@o.CreatedAt.ToString("MMM dd HH:mm")</td>
+                        <td style="padding:.7rem 1rem"><span class="status-pill @sc">@o.Status</span></td>
+                        <td style="padding:.7rem 1rem;font-family:'Outfit',sans-serif;font-weight:800;font-size:.9rem">₱@o.TotalAmount.ToString("N0")</td>
+                        <td style="padding:.7rem 1rem">
+                            <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+                                <a href="/Staff/OrderDetail/@o.Id" class="btn-action btn-blue"><i class="fas fa-eye"></i>View</a>
+                                @* CustomerService: quick status update *@
+                                @if (canUpdateStatus && o.Status != OrderStatus.Completed && o.Status != OrderStatus.Cancelled)
+                                {
+                                    @if (o.Status == OrderStatus.ToPay)
+                                    {
+                                        <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@o.Id" />
+                                            <input type="hidden" name="status" value="@OrderStatus.ToShip" />
+                                            <button type="submit" class="btn-action btn-amber"><i class="fas fa-check"></i>Paid</button>
+                                        </form>
+                                    }
+                                    else if (o.Status == OrderStatus.ToShip)
+                                    {
+                                        <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@o.Id" />
+                                            <input type="hidden" name="status" value="@OrderStatus.ToReceive" />
+                                            <button type="submit" class="btn-action btn-green"><i class="fas fa-truck"></i>Ship</button>
+                                        </form>
+                                    }
+                                    else if (o.Status == OrderStatus.ToReceive)
+                                    {
+                                        <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="orderId" value="@o.Id" />
+                                            <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                                            <button type="submit" class="btn-action btn-green"><i class="fas fa-check-double"></i>Complete</button>
+                                        </form>
+                                    }
+                                }
+                                @* Cashier: only confirm payment *@
+                                @if (isCashier && o.Status == OrderStatus.ToPay)
+                                {
+                                    <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="orderId" value="@o.Id" />
+                                        <input type="hidden" name="status" value="@OrderStatus.ToShip" />
+                                        <button type="submit" class="btn-action btn-amber"><i class="fas fa-cash-register"></i>Pay</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ══ CUSTOMER SERVICE: Pending Returns ══ -->
+@if (canHandleReturn && Model.PendingReturns.Any())
+{
+    <div class="sec-card">
+        <div class="sec-head">
+            <h5><i class="fas fa-undo me-2" style="color:#dc2626"></i>Pending Returns</h5>
+            <span style="font-size:.78rem;color:#dc2626;font-weight:700">@Model.PendingReturns.Count pending</span>
+        </div>
+        @foreach (var r in Model.PendingReturns)
+        {
+            <div style="padding:.85rem 1.4rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+                <div>
+                    <div style="font-weight:700;font-size:.88rem">Order #@r.OrderId — @(r.Customer?.FullName)</div>
+                    <div style="font-size:.75rem;color:#6b7280;margin-top:.15rem">@(r.Reason?.Length > 70 ? r.Reason[..70] + "…" : r.Reason)</div>
+                    <div style="font-size:.72rem;color:#9ca3af">Requested @r.RequestedAt.ToString("MMM dd, yyyy")</div>
+                </div>
+                <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+                    <a href="/Staff/OrderDetail/@r.OrderId" class="btn-action btn-blue"><i class="fas fa-eye"></i>Review</a>
+                    <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@r.OrderId" />
+                        <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                        <button type="submit" class="btn-action btn-green" onclick="return confirm('Approve return for Order #@r.OrderId?')"><i class="fas fa-check"></i>Approve</button>
+                    </form>
+                    <form method="post" action="/Staff/UpdateOrderStatus" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@r.OrderId" />
+                        <input type="hidden" name="status" value="@OrderStatus.Cancelled" />
+                        <button type="submit" class="btn-action btn-red" onclick="return confirm('Reject return for Order #@r.OrderId?')"><i class="fas fa-times"></i>Reject</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

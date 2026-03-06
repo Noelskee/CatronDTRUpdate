@@ -1,0 +1,252 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model ProductFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Product" : "Edit Product";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    bool isEdit = Model.Id != 0;
+}
+<style>
+.pf-wrap{max-width:1060px}
+.pf-back{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .95rem;background:#fff;border:1.5px solid #e5e7eb;border-radius:9px;color:#374151;font-size:.83rem;font-weight:600;text-decoration:none;transition:all .18s;margin-bottom:1.4rem}
+.pf-back:hover{color:#0f766e;border-color:#0f766e;background:#f0fdfa}
+.pf-page-title{font-family:'Outfit',sans-serif;font-size:1.15rem;font-weight:900;color:#111827;margin:0 0 1.4rem}
+.pf-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;margin-bottom:1.2rem}
+.pf-card-head{padding:1rem 1.4rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:.6rem}
+.pf-card-icon{width:32px;height:32px;border-radius:9px;background:#f0fdfa;color:#0f766e;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.pf-card-title{font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:800;color:#111827;margin:0}
+.pf-body{padding:1.4rem}
+.pf-lbl{font-size:.74rem;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:.35rem}
+.pf-inp,.pf-sel,.pf-ta{width:100%;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;color:#111827;font-size:.88rem;padding:.6rem .9rem;outline:none;transition:border .18s,box-shadow .18s;appearance:none}
+.pf-inp::placeholder,.pf-ta::placeholder{color:#9ca3af}
+.pf-inp:focus,.pf-sel:focus,.pf-ta:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.12);background:#fff}
+.pf-inp:hover,.pf-sel:hover,.pf-ta:hover{border-color:#6ee7b7}
+.pf-ta{resize:vertical;min-height:110px;line-height:1.6}
+.pf-sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+.pf-prefix-wrap{display:flex}
+.pf-prefix{padding:.6rem .85rem;background:#f0fdfa;border:1.5px solid #e5e7eb;border-right:none;border-radius:10px 0 0 10px;color:#0f766e;font-weight:800;font-size:.88rem;white-space:nowrap;transition:border .18s}
+.pf-prefix-wrap:focus-within .pf-prefix{border-color:#0f766e}
+.pf-prefix-wrap .pf-inp{border-radius:0 10px 10px 0;border-left:none}
+.pf-toggle-row{display:flex;align-items:center;gap:.85rem;padding:.82rem 1.1rem;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;transition:border .18s,background .18s}
+.pf-toggle-row:hover{border-color:#6ee7b7;background:#f0fdfa}
+.pf-sw{width:40px;height:21px;background:#e5e7eb;border:none;border-radius:99px;cursor:pointer;appearance:none;position:relative;transition:background .2s;flex-shrink:0}
+.pf-sw::after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pf-sw:checked{background:#0f766e}
+.pf-sw:checked::after{transform:translateX(19px)}
+.pf-toggle-lbl{font-size:.85rem;font-weight:600;color:#111827;margin:0;cursor:pointer;user-select:none}
+.pf-val{font-size:.74rem;color:#ef4444;margin-top:4px;display:block;font-weight:500}
+.pf-alert{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#dc2626;font-size:.83rem;padding:.7rem 1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:.45rem}
+.btn-submit{display:inline-flex;align-items:center;gap:.5rem;padding:.68rem 1.5rem;background:linear-gradient(135deg,#0f766e,#0369a1);color:#fff;border:none;border-radius:11px;font-family:'Outfit',sans-serif;font-size:.92rem;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s;box-shadow:0 4px 16px rgba(15,118,110,.3);text-decoration:none}
+.btn-submit:hover{color:#fff;transform:translateY(-2px);box-shadow:0 8px 26px rgba(15,118,110,.4)}
+.btn-cancel{display:inline-flex;align-items:center;padding:.68rem 1.2rem;background:transparent;color:#6b7280;border:1.5px solid #e5e7eb;border-radius:11px;font-size:.88rem;font-weight:600;text-decoration:none;transition:all .18s}
+.btn-cancel:hover{background:#f9fafb;color:#374151;border-color:#d1d5db}
+.img-preview-wrap{width:100%;height:190px;background:#f9fafb;border:2px dashed #e5e7eb;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:.8rem;transition:border .18s}
+.img-preview-wrap img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.tips-box{background:#f0fdfa;border:1.5px solid #ccfbf1;border-radius:12px;padding:1rem 1.2rem}
+.tips-title{font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:800;color:#0f766e;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem}
+.tips-list{list-style:none;padding:0;margin:0}
+.tips-list li{font-size:.78rem;color:#374151;padding:3px 0;display:flex;gap:.5rem;line-height:1.5}
+.tips-list li::before{content:'→';color:#0f766e;font-weight:700;flex-shrink:0}
+.role-notice{background:linear-gradient(135deg,#0f766e,#0369a1);border-radius:12px;padding:.8rem 1.1rem;margin-bottom:1.3rem;display:flex;align-items:center;gap:.7rem;color:#fff}
+.role-notice-icon{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.role-notice p{font-size:.8rem;color:rgba(255,255,255,.8);margin:.1rem 0 0}
+.role-notice h6{font-family:'Outfit',sans-serif;font-weight:800;font-size:.88rem;margin:0}
+</style>
+
+<div class="pf-wrap">
+    <a href="/Staff/Products" class="pf-back"><i class="fas fa-arrow-left"></i>Back to Products</a>
+
+    <h5 class="pf-page-title">
+        <i class="fas fa-@(isEdit ? "pen-to-square" : "plus-circle") me-2" style="color:#0f766e"></i>
+        @(isEdit ? "Edit Product" : "Add New Product")
+    </h5>
+
+    <!-- Role notice -->
+    <div class="role-notice">
+        <div class="role-notice-icon"><i class="fas fa-shield-halved"></i></div>
+        <div>
+            <h6>IT Support / Super Admin — Product Management</h6>
+            <p>Only IT Support and Super Admin can add or edit products. Changes are reflected immediately in the storefront.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main form -->
+        <div class="col-lg-8">
+            <div class="pf-card">
+                <div class="pf-card-head">
+                    <div class="pf-card-icon"><i class="fas fa-box-open"></i></div>
+                    <h6 class="pf-card-title">Product Details</h6>
+                </div>
+                <div class="pf-body">
+                    <form asp-action="StaffProductForm" asp-controller="Staff" method="post">
+                        <input type="hidden" asp-for="Id"/>
+
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                        {<div class="pf-alert"><i class="fas fa-exclamation-triangle"></i>Please fix the errors below.</div>}
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label class="pf-lbl">Product Name <span style="color:#ef4444">*</span></label>
+                            <input asp-for="Name" class="pf-inp" placeholder="e.g. Lenovo IdeaPad 3 15.6 inch"/>
+                            <span asp-validation-for="Name" class="pf-val"></span>
+                        </div>
+
+                        <!-- Brand & Category -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Brand</label>
+                                <input asp-for="Brand" class="pf-inp" placeholder="e.g. Lenovo, HP, ASUS"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Category <span style="color:#ef4444">*</span></label>
+                                <select asp-for="CategoryId" class="pf-sel">
+                                    <option value="">-- Select Category --</option>
+                                    @foreach (var cat in Model.Categories)
+                                    {<option value="@cat.Id" @@(Model.CategoryId==cat.Id?"selected":"")>@cat.Name</option>}
+                                </select>
+                                <span asp-validation-for="CategoryId" class="pf-val"></span>
+                            </div>
+                        </div>
+
+                        <!-- Price & Discount -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Regular Price (₱) <span style="color:#ef4444">*</span></label>
+                                <div class="pf-prefix-wrap">
+                                    <span class="pf-prefix">₱</span>
+                                    <input asp-for="Price" class="pf-inp" type="number" step="0.01" min="0" placeholder="0.00"/>
+                                </div>
+                                <span asp-validation-for="Price" class="pf-val"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Discount Price (₱) <span style="color:#9ca3af;font-weight:400;text-transform:none">(optional)</span></label>
+                                <div class="pf-prefix-wrap">
+                                    <span class="pf-prefix">₱</span>
+                                    <input asp-for="DiscountPrice" class="pf-inp" type="number" step="0.01" min="0" placeholder="Leave blank if none"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stock & Image URL -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Stock Quantity</label>
+                                <input asp-for="Stock" class="pf-inp" type="number" min="0" placeholder="0"/>
+                                <span style="font-size:.72rem;color:#9ca3af;margin-top:3px;display:block">Initial stock when adding product</span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="pf-lbl">Image URL</label>
+                                <input asp-for="ImageUrl" class="pf-inp" placeholder="https://…" id="imgUrlInput" oninput="previewImg()"/>
+                                <span style="font-size:.72rem;color:#9ca3af;margin-top:3px;display:block">Direct image link (JPG/PNG/WebP)</span>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label class="pf-lbl">Description</label>
+                            <textarea asp-for="Description" class="pf-ta" placeholder="Product specs, features, warranty…"></textarea>
+                        </div>
+
+                        <!-- Active toggle -->
+                        <div class="mb-4">
+                            <label class="pf-toggle-row" for="isActiveSw">
+                                <input asp-for="IsActive" class="pf-sw" type="checkbox" id="isActiveSw"/>
+                                <span class="pf-toggle-lbl">Product is Active <span style="color:#9ca3af;font-weight:400">(visible to customers)</span></span>
+                            </label>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i>@(isEdit ? "Save Changes" : "Add Product")
+                            </button>
+                            <a href="/Staff/Products" class="btn-cancel">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Image preview -->
+            <div class="pf-card mb-3">
+                <div class="pf-card-head">
+                    <div class="pf-card-icon"><i class="fas fa-image"></i></div>
+                    <h6 class="pf-card-title">Image Preview</h6>
+                </div>
+                <div class="pf-body" style="text-align:center">
+                    <div class="img-preview-wrap" id="imgPreviewWrap">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {<img id="imgPreview" src="@Model.ImageUrl" alt="preview"/>}
+                        else
+                        {
+                            <div id="imgPlaceholder" style="text-align:center">
+                                <i class="fas fa-image" style="font-size:2.8rem;color:#d1d5db;display:block;margin-bottom:.5rem"></i>
+                                <p style="font-size:.78rem;color:#9ca3af;margin:0">Paste image URL to preview</p>
+                            </div>
+                        }
+                    </div>
+                    <p style="font-size:.75rem;color:#9ca3af">Shown on product card in storefront.</p>
+                </div>
+            </div>
+
+            <!-- Role permissions summary -->
+            <div class="pf-card mb-3">
+                <div class="pf-card-head">
+                    <div class="pf-card-icon"><i class="fas fa-users-gear"></i></div>
+                    <h6 class="pf-card-title">Who Can Do What</h6>
+                </div>
+                <div class="pf-body" style="padding:1rem 1.3rem">
+                    @{
+                        var perms = new (string Role, string Icon, string[] Can)[]
+                        {
+                            ("IT Support",      "fa-laptop-code",        new[]{"Add products","Edit products","Enable/Disable"}),
+                            ("Warehouse Staff", "fa-boxes-stacked",      new[]{"Update stock quantities"}),
+                            ("Sales Associate", "fa-tags",               new[]{"View products & pricing"}),
+                            ("Technician",      "fa-screwdriver-wrench", new[]{"View products","Log repair notes"}),
+                        };
+                    }
+                    @foreach (var (role, icon, cans) in perms)
+                    {
+                        <div style="margin-bottom:.85rem">
+                            <div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.3rem">
+                                <div style="width:24px;height:24px;border-radius:6px;background:#f0fdfa;color:#0f766e;font-size:.72rem;display:flex;align-items:center;justify-content:center"><i class="fas @icon"></i></div>
+                                <span style="font-size:.8rem;font-weight:800;color:#111827">@role</span>
+                            </div>
+                            @foreach (var c in cans)
+                            {<div style="font-size:.75rem;color:#6b7280;padding-left:1.8rem;line-height:1.6">✓ @c</div>}
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="tips-box">
+                <div class="tips-title"><i class="fas fa-lightbulb"></i>Tips</div>
+                <ul class="tips-list">
+                    <li>Discount price must be lower than regular price</li>
+                    <li>Stock 0 shows "Out of Stock" to customers</li>
+                    <li>Inactive products are hidden from storefront</li>
+                    <li>Use direct image URLs (JPG / PNG / WebP)</li>
+                    <li>Warehouse staff can update stock from the Products list</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function previewImg(){
+    const url=document.getElementById('imgUrlInput').value;
+    const wrap=document.getElementById('imgPreviewWrap');
+    let img=document.getElementById('imgPreview');
+    if(url){
+        if(!img){img=document.createElement('img');img.id='imgPreview';wrap.innerHTML='';wrap.appendChild(img);}
+        img.src=url;
+        img.onerror=()=>{wrap.innerHTML='<p style="font-size:.78rem;color:#ef4444">Invalid image URL</p>';};
+    }else{
+        wrap.innerHTML='<div style="text-align:center"><i class="fas fa-image" style="font-size:2.8rem;color:#d1d5db;display:block;margin-bottom:.5rem"></i><p style="font-size:.78rem;color:#9ca3af;margin:0">Paste image URL to preview</p></div>';
+    }
+}
+</script>

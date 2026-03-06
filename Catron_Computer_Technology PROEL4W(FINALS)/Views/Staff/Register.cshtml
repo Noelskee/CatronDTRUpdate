@@ -1,0 +1,476 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@model Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels.StaffRegisterViewModel
+@{
+    ViewData["Title"] = "Staff Registration";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Staff Register — Catron</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght%40700;800;900&family=Inter:wght%40400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg,#064e3b,#065f46 50%,#0f766e);
+            font-family: 'Inter',sans-serif;
+            padding: 2rem 1rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 700px
+        }
+
+        .page-hd {
+            text-align: center;
+            margin-bottom: 1.4rem
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg,#10b981,#059669);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #fff;
+            box-shadow: 0 10px 32px rgba(16,185,129,.4)
+        }
+
+        .page-hd h1 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.35rem;
+            color: #fff;
+            margin: .6rem 0 .2rem
+        }
+
+        .page-hd p {
+            color: rgba(255,255,255,.6);
+            font-size: .84rem
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0,0,0,.28)
+        }
+
+        .card-hd {
+            background: linear-gradient(135deg,#064e3b,#059669);
+            padding: 1.3rem 1.8rem
+        }
+
+            .card-hd h2 {
+                font-family: 'Outfit',sans-serif;
+                font-weight: 900;
+                font-size: 1.05rem;
+                color: #fff;
+                margin: 0
+            }
+
+            .card-hd p {
+                color: rgba(255,255,255,.6);
+                font-size: .79rem;
+                margin: .18rem 0 0
+            }
+
+        .card-bd {
+            padding: 1.7rem
+        }
+
+        .sec-ttl {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 800;
+            font-size: .88rem;
+            color: #111827;
+            margin: 1.4rem 0 .75rem;
+            display: flex;
+            align-items: center;
+            gap: .45rem
+        }
+
+            .sec-ttl:first-child {
+                margin-top: 0
+            }
+
+            .sec-ttl::after {
+                content: '';
+                flex: 1;
+                height: 1.5px;
+                background: #e5e7eb
+            }
+
+        .lbl {
+            font-size: .75rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 4px;
+            display: block
+        }
+
+        .req {
+            color: #ef4444
+        }
+
+        .inp {
+            width: 100%;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            padding: .6rem .85rem;
+            font-size: .87rem;
+            color: #111827;
+            background: #f9fafb;
+            outline: none;
+            transition: all .18s;
+            font-family: 'Inter',sans-serif
+        }
+
+            .inp:focus {
+                border-color: #10b981;
+                box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+                background: #fff
+            }
+
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .85rem
+        }
+
+        .str-bar {
+            height: 5px;
+            border-radius: 99px;
+            background: #e5e7eb;
+            margin-top: .32rem;
+            overflow: hidden
+        }
+
+        .str-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width .28s,background .28s
+        }
+
+        .str-lbl {
+            font-size: .67rem;
+            margin-top: .18rem;
+            font-weight: 600;
+            color: #9ca3af
+        }
+        /* Position grid — 7 roles, 4 cols desktop */
+        .pos-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: .6rem
+        }
+
+        .pc {
+            border: 1.5px solid #e5e7eb;
+            border-radius: 12px;
+            padding: .8rem .5rem .7rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all .18s;
+            position: relative;
+            background: #fff;
+            user-select: none
+        }
+
+            .pc:hover {
+                border-color: #6ee7b7;
+                background: #f0fdf4;
+                transform: translateY(-1px)
+            }
+
+            .pc.sel {
+                border-color: #10b981;
+                background: #f0fdf4;
+                box-shadow: 0 0 0 3px rgba(16,185,129,.13)
+            }
+
+        .pc-ico {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #059669;
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto .4rem;
+            transition: all .18s
+        }
+
+        .pc.sel .pc-ico {
+            background: #10b981;
+            color: #fff
+        }
+
+        .pc-nm {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 800;
+            font-size: .7rem;
+            color: #111827;
+            line-height: 1.2
+        }
+
+        .pc-tp {
+            font-size: .6rem;
+            color: #6b7280;
+            margin-top: .1rem
+        }
+
+        .chk {
+            position: absolute;
+            top: .35rem;
+            right: .35rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            color: #fff;
+            font-size: .55rem;
+            display: none;
+            align-items: center;
+            justify-content: center
+        }
+
+        .pc.sel .chk {
+            display: flex
+        }
+
+        .val {
+            font-size: .72rem;
+            color: #ef4444;
+            margin-top: .22rem
+        }
+
+        .err-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: .68rem .9rem;
+            font-size: .82rem;
+            color: #dc2626;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .4rem
+        }
+
+        .btn {
+            width: 100%;
+            padding: .82rem;
+            background: linear-gradient(135deg,#10b981,#059669);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .96rem;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(16,185,129,.35);
+            transition: transform .18s,box-shadow .18s;
+            margin-top: 1.3rem
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 28px rgba(16,185,129,.5)
+            }
+
+        .links {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: .82rem;
+            color: #6b7280
+        }
+
+            .links a {
+                color: #059669;
+                font-weight: 700;
+                text-decoration: none
+            }
+
+                .links a:hover {
+                    text-decoration: underline
+                }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="page-hd">
+            <div class="logo"><i class="fas fa-store"></i></div>
+            <h1>Staff Registration</h1>
+            <p>Create your employee account for Catron Computer Technology</p>
+        </div>
+
+        <div class="card">
+            <div class="card-hd">
+                <h2><i class="fas fa-user-plus" style="margin-right:.45rem"></i>New Employee Account</h2>
+                <p>Fill in your details and choose your position to get started.</p>
+            </div>
+            <div class="card-bd">
+
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null)
+                {
+                    <div class="err-box">
+                        <i class="fas fa-exclamation-circle"></i>
+                        @ViewData.ModelState[""]!.Errors[0].ErrorMessage
+                    </div>
+                }
+
+                <form asp-action="Register" method="post">
+                    @if (Model.JobApplicationId.HasValue)
+                    {
+                        <input type="hidden" asp-for="JobApplicationId" />
+                    }
+
+                    @* ── Personal Info ── *@
+                    <div class="sec-ttl"><i class="fas fa-user" style="color:#10b981"></i>Personal Info</div>
+                    <div class="g2" style="margin-bottom:.85rem">
+                        <div>
+                            <label class="lbl">Full Name <span class="req">*</span></label>
+                            <input name="FullName" class="inp" value="@Model.FullName" placeholder="Juan dela Cruz" autocomplete="name" />
+                            <div class="val">@ViewData.ModelState["FullName"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                        </div>
+                        <div>
+                            <label class="lbl">Username <span class="req">*</span></label>
+                            <input name="Username" class="inp" value="@Model.Username" placeholder="juan.dc" autocomplete="username" />
+                            <div class="val">@ViewData.ModelState["Username"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:.85rem">
+                        <label class="lbl">Email <span class="req">*</span></label>
+                        <input type="email" name="Email" class="inp" value="@Model.Email" placeholder="you@email.com" autocomplete="email" />
+                        <div class="val">@ViewData.ModelState["Email"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                    </div>
+
+                    @* ── Password ── *@
+                    <div class="sec-ttl"><i class="fas fa-lock" style="color:#10b981"></i>Password</div>
+                    <div class="g2" style="margin-bottom:.85rem">
+                        <div>
+                            <label class="lbl">Password <span class="req">*</span></label>
+                            <input type="password" name="Password" id="pw" class="inp" placeholder="Min. 6 chars" oninput="calcStr(this.value)" autocomplete="new-password" />
+                            <div class="str-bar"><div class="str-fill" id="sf" style="width:0"></div></div>
+                            <div class="str-lbl" id="sl">Enter a password</div>
+                            <div class="val">@ViewData.ModelState["Password"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                        </div>
+                        <div>
+                            <label class="lbl">Confirm Password <span class="req">*</span></label>
+                            <input type="password" name="ConfirmPassword" id="cp" class="inp" placeholder="Re-enter" oninput="chkMatch()" autocomplete="new-password" />
+                            <div class="val" id="cm"></div>
+                            <div class="val">@ViewData.ModelState["ConfirmPassword"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                        </div>
+                    </div>
+
+                    @* ── Position Picker ── *@
+                    <div class="sec-ttl"><i class="fas fa-briefcase" style="color:#10b981"></i>Your Position</div>
+                    <div class="val" style="margin-bottom:.5rem">@ViewData.ModelState["AppliedPosition"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                    <input type="hidden" name="AppliedPosition" id="posInput" value="@Model.AppliedPosition" />
+
+                    @{
+                        var positions = new (StaffRole R, string Icon, string Label, string Type)[]
+                        {
+                                        (StaffRole.HRManager,        "fas fa-user-tie",           "HR Manager",    "Admin"),
+                                        (StaffRole.CustomerService,  "fas fa-headset",            "Cust. Service", "Full-Time"),
+                                        (StaffRole.Cashier,          "fas fa-cash-register",      "Cashier",       "In-Store"),
+                                        (StaffRole.ITSupport,        "fas fa-laptop-code",        "IT Support",    "In-Store"),
+                                        (StaffRole.SalesAssociate,   "fas fa-tags",               "Sales",         "In-Store"),
+                                        (StaffRole.WarehouseStaff,   "fas fa-boxes-stacked",      "Warehouse",     "Full-Time"),
+                                        (StaffRole.DeliveryRider,    "fas fa-motorcycle",         "Delivery",      "Field"),
+                                        (StaffRole.TechnicianRepair, "fas fa-screwdriver-wrench", "Technician",    "In-Store"),
+                        };
+                    }
+                    <div class="pos-grid" id="posGrid" style="margin-bottom:.6rem">
+                        @foreach (var p in positions)
+                        {
+                            bool isSelected = Model.AppliedPosition == p.R;
+                            <label class="pc @(isSelected ? "sel" : "")" onclick="pickPos('@p.R', this)">
+                                <div class="chk"><i class="fas fa-check"></i></div>
+                                <div class="pc-ico"><i class="@p.Icon"></i></div>
+                                <div class="pc-nm">@p.Label</div>
+                                <div class="pc-tp">@p.Type</div>
+                            </label>
+                        }
+                    </div>
+
+                    <button type="submit" class="btn">
+                        <i class="fas fa-user-plus" style="margin-right:.45rem"></i>Create Account
+                    </button>
+                </form>
+
+                <div class="links">
+                    Already have an account? <a href="/Staff/Login">Sign in →</a>
+                    &nbsp;·&nbsp;
+                    <a href="/">Back to Store</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function applyResponsive() {
+            var w = window.innerWidth;
+            document.querySelectorAll('.g2').forEach(function(el) {
+                el.style.gridTemplateColumns = w <= 500 ? '1fr' : '1fr 1fr';
+            });
+            var pg = document.getElementById('posGrid');
+            if (pg) pg.style.gridTemplateColumns = w <= 520 ? 'repeat(2,1fr)' : 'repeat(4,1fr)';
+        }
+        applyResponsive();
+        window.addEventListener('resize', applyResponsive);
+
+        function pickPos(val, el) {
+            document.querySelectorAll('.pc').forEach(function(c) { c.classList.remove('sel'); });
+            el.classList.add('sel');
+            document.getElementById('posInput').value = val;
+        }
+
+        function calcStr(pw) {
+            var s = 0;
+            if (pw.length >= 6) s++;
+            if (pw.length >= 10) s++;
+            if (/[A-Z]/.test(pw)) s++;
+            if (/[0-9]/.test(pw)) s++;
+            if (/[^A-Za-z0-9]/.test(pw)) s++;
+            var colors = ['#ef4444','#f97316','#eab308','#22c55e','#10b981'];
+            var labels = ['Too weak','Weak','Fair','Good','Strong'];
+            var widths = [20,40,60,80,100];
+            var i = Math.max(0, Math.min(s - 1, 4));
+            var f = document.getElementById('sf'), lb = document.getElementById('sl');
+            if (!pw) { f.style.width = '0'; lb.textContent = 'Enter a password'; lb.style.color = '#9ca3af'; return; }
+            f.style.width = widths[i] + '%';
+            f.style.background = colors[i];
+            lb.textContent = labels[i];
+            lb.style.color = colors[i];
+        }
+
+        function chkMatch() {
+            var m = document.getElementById('cm');
+            var ok = document.getElementById('pw').value === document.getElementById('cp').value;
+            if (!document.getElementById('cp').value) { m.textContent = ''; return; }
+            m.textContent = ok ? '✓ Passwords match' : 'Passwords do not match';
+            m.style.color = ok ? '#10b981' : '#ef4444';
+        }
+    </script>
+</body>
+</html>

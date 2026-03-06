@@ -1,0 +1,257 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@{
+    ViewData["Title"] = "My DTR";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var dtrs = Model as List<Catron_Computer_Technology_PROEL4W_FINALS_.Models.StaffDtrEntry> ?? new();
+    int month = ViewBag.Month;
+    int year = ViewBag.Year;
+    var monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+    decimal totalHours = dtrs.Sum(d => d.HoursWorked);
+    int presentDays = dtrs.Count(d => !d.IsAbsent);
+    int absentDays  = dtrs.Count(d => d.IsAbsent);
+    int lateDays    = dtrs.Count(d => d.IsLate);
+    var months      = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.MonthNames;
+}
+<style>
+.hero{background:linear-gradient(135deg,#1e3a5f,#0369a1);border-radius:20px;padding:1.6rem 2rem;margin-bottom:1.4rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-50px;top:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.hero h3{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.2rem;margin:0}
+.hero p{color:rgba(255,255,255,.65);font-size:.83rem;margin:.25rem 0 0}
+.kpi{background:#fff;border:1.5px solid #e5e7eb;border-radius:16px;padding:1rem 1.2rem;transition:box-shadow .18s,transform .18s}
+.kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+.kpi .n{font-family:'Outfit',sans-serif;font-size:1.7rem;font-weight:900;line-height:1}
+.kpi .l{font-size:.68rem;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.sec-card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden}
+.sec-head{padding:.9rem 1.3rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.sec-head h5{font-family:'Outfit',sans-serif;font-weight:900;font-size:.95rem;margin:0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{padding:.6rem 1rem;text-align:left;font-size:.65rem;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #e5e7eb;background:#f9fafb;white-space:nowrap}
+.tbl td{padding:.65rem 1rem;border-bottom:1px solid #f3f4f6;font-size:.82rem;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f9fafb}
+.pill{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:100px;font-size:.65rem;font-weight:800}
+.form-ctrl{padding:.42rem .65rem;border:1.5px solid #e5e7eb;border-radius:9px;font-size:.83rem;outline:none;transition:border .18s}
+.form-ctrl:focus{border-color:#0369a1}
+.btn-b{padding:.45rem 1rem;border-radius:9px;background:#0369a1;color:#fff;font-size:.82rem;font-weight:700;border:none;cursor:pointer}
+.shift-cell{line-height:1.6}
+.t-in{color:#16a34a;font-weight:700}
+.t-out{color:#dc2626;font-weight:700}
+.t-arrow{color:#9ca3af;margin:0 .2rem}
+.t-hrs{color:#6b7280;font-size:.72rem}
+.t-none{color:#d1d5db}
+</style>
+
+<div class="hero">
+    <h3>🕐 My DTR — @monthName @year</h3>
+    <p>@presentDays present · @absentDays absent · @lateDays late · @totalHours.ToString("N1") total hours</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi">
+            <div class="n">@presentDays</div>
+            <div class="l">Present Days</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi">
+            <div class="n" style="color:#dc2626">@absentDays</div>
+            <div class="l">Absent Days</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi">
+            <div class="n" style="color:#b45309">@lateDays</div>
+            <div class="l">Late</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi">
+            <div class="n" style="color:#059669">@totalHours.ToString("N1")</div>
+            <div class="l">Total Hours</div>
+        </div>
+    </div>
+</div>
+
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-clock me-2" style="color:#0369a1"></i>DTR Entries</h5>
+        <form method="get" style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+            <select name="month" class="form-ctrl">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" @@(m == month ? "selected" : "")>@months[m - 1]</option>
+                }
+            </select>
+            <select name="year" class="form-ctrl">
+                @for (int y = DateTime.Now.Year; y >= DateTime.Now.Year - 2; y--)
+                {
+                    <option value="@y" @@(y == year ? "selected" : "")>@y</option>
+                }
+            </select>
+            <button type="submit" class="btn-b">Go</button>
+        </form>
+    </div>
+
+    @if (!dtrs.Any())
+    {
+        <div style="padding:2.5rem;text-align:center;color:#9ca3af;font-size:.87rem">
+            <i class="fas fa-calendar-times fa-2x mb-3 d-block"></i>
+            No DTR entries for this period.
+        </div>
+    }
+    else
+    {
+        <div style="overflow-x:auto">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Shift</th>
+                        <th>🌅 Morning</th>
+                        <th>☀️ Afternoon</th>
+                        <th>🌙 Evening</th>
+                        <th>⏰ Overtime</th>
+                        <th>Total Hrs</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in dtrs)
+                    {
+                        <tr class="@(d.IsAbsent ? "table-danger" : "")">
+
+                            @* Date *@
+                            <td style="font-weight:700;white-space:nowrap">
+                                @d.WorkDate.ToString("ddd, MMM dd")
+                            </td>
+
+                            @* Shift badge *@
+                            <td>
+                                @switch (d.Shift)
+                                {
+                                    case ShiftType.Morning:
+                                        <span class="pill" style="background:#dbeafe;color:#1d4ed8">Morning</span>
+                                        break;
+                                    case ShiftType.Afternoon:
+                                        <span class="pill" style="background:#fef9c3;color:#92400e">Afternoon</span>
+                                        break;
+                                    case ShiftType.Evening:
+                                        <span class="pill" style="background:#ede9fe;color:#6d28d9">Evening</span>
+                                        break;
+                                    case ShiftType.Overtime:
+                                        <span class="pill" style="background:#fee2e2;color:#b91c1c">Overtime</span>
+                                        break;
+                                }
+                            </td>
+
+                            @* Morning *@
+                            <td class="shift-cell">
+                                @if (d.MorningTimeIn.HasValue || d.MorningTimeOut.HasValue)
+                                {
+                                    <span class="t-in">@d.MorningInDisplay</span>
+                                    <span class="t-arrow">→</span>
+                                    <span class="t-out">@d.MorningOutDisplay</span>
+                                    <br /><span class="t-hrs">@d.MorningHours hrs</span>
+                                }
+                                else
+                                {
+                                    <span class="t-none">—</span>
+                                }
+                            </td>
+
+                            @* Afternoon *@
+                            <td class="shift-cell">
+                                @if (d.AfternoonTimeIn.HasValue || d.AfternoonTimeOut.HasValue)
+                                {
+                                    <span class="t-in">@d.AfternoonInDisplay</span>
+                                    <span class="t-arrow">→</span>
+                                    <span class="t-out">@d.AfternoonOutDisplay</span>
+                                    <br /><span class="t-hrs">@d.AfternoonHours hrs</span>
+                                }
+                                else
+                                {
+                                    <span class="t-none">—</span>
+                                }
+                            </td>
+
+                            @* Evening *@
+                            <td class="shift-cell">
+                                @if (d.EveningTimeIn.HasValue || d.EveningTimeOut.HasValue)
+                                {
+                                    <span class="t-in">@d.EveningInDisplay</span>
+                                    <span class="t-arrow">→</span>
+                                    <span class="t-out">@d.EveningOutDisplay</span>
+                                    <br /><span class="t-hrs">@d.EveningHours hrs</span>
+                                }
+                                else
+                                {
+                                    <span class="t-none">—</span>
+                                }
+                            </td>
+
+                            @* Overtime *@
+                            <td class="shift-cell">
+                                @if (d.OvertimeTimeIn.HasValue || d.OvertimeTimeOut.HasValue)
+                                {
+                                    <span class="t-in">@d.OvertimeInDisplay</span>
+                                    <span class="t-arrow">→</span>
+                                    <span class="t-out">@d.OvertimeOutDisplay</span>
+                                    <br /><span class="t-hrs">@d.OvertimeHours hrs</span>
+                                }
+                                else
+                                {
+                                    <span class="t-none">—</span>
+                                }
+                            </td>
+
+                            @* Total hours *@
+                            <td style="font-weight:800;color:#0369a1">
+                                @d.TotalHours.ToString("N1")h
+                            </td>
+
+                            @* Status flags *@
+                            <td>
+                                @if (d.IsAbsent)
+                                {
+                                    <span class="pill" style="background:#fee2e2;color:#dc2626">Absent</span>
+                                }
+                                else if (d.IsHalfDay)
+                                {
+                                    <span class="pill" style="background:#e0f2fe;color:#0369a1">Half Day</span>
+                                }
+                                else if (d.IsLate)
+                                {
+                                    <span class="pill" style="background:#fef3c7;color:#b45309">Late</span>
+                                }
+                                else
+                                {
+                                    <span style="color:#22c55e;font-size:.78rem;font-weight:800">✓ OK</span>
+                                }
+                            </td>
+
+                            @* Notes *@
+                            <td style="color:#6b7280;font-size:.78rem;max-width:140px">
+                                @(d.Notes ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+                @* Footer total *@
+                <tfoot>
+                    <tr style="background:#f9fafb">
+                        <td colspan="6" style="text-align:right;font-weight:800;font-size:.82rem;padding:.7rem 1rem;color:#374151">
+                            Total Hours this Month:
+                        </td>
+                        <td style="font-weight:900;font-size:.95rem;color:#0369a1;padding:.7rem 1rem">
+                            @totalHours.ToString("N1")h
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>

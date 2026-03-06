@@ -1,0 +1,456 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@{
+    ViewData["Title"] = "Products";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+    var products = Model as List<Catron_Computer_Technology_PROEL4W_FINALS_.Models.Product> ?? new();
+
+    var roleStr = ViewBag.StaffRole as string ?? "";
+    bool canAddProduct = roleStr is "SuperAdmin" or "ITSupport";
+    bool canUpdateStock = roleStr is "SuperAdmin" or "WarehouseStaff";
+    bool canToggleActive = roleStr is "SuperAdmin" or "ITSupport";
+    bool canViewPricing = roleStr is "SuperAdmin" or "ITSupport" or "SalesAssociate";
+    bool canEditProduct = roleStr is "SuperAdmin" or "ITSupport";
+
+    int totalProducts = products.Count;
+    int lowStock = products.Count(p => p.Stock > 0 && p.Stock <= 5);
+    int outOfStock = products.Count(p => p.Stock == 0);
+}
+<style>
+    .hero {
+        background: linear-gradient(135deg,#0f766e,#0e7490 60%,#0369a1);
+        border-radius: 20px;
+        padding: 1.6rem 2rem;
+        margin-bottom: 1.4rem;
+        color: #fff;
+        position: relative;
+        overflow: hidden
+    }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            right: -50px;
+            top: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            pointer-events: none
+        }
+
+        .hero h3 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            margin: 0
+        }
+
+        .hero p {
+            color: rgba(255,255,255,.65);
+            font-size: .83rem;
+            margin: .25rem 0 0
+        }
+
+    .role-cap {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .25rem .7rem;
+        border-radius: 100px;
+        background: rgba(255,255,255,.15);
+        font-size: .7rem;
+        font-weight: 700;
+        color: #fff;
+        margin-top: .5rem
+    }
+
+    .sec-card {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 18px;
+        overflow: hidden
+    }
+
+    .sec-head {
+        padding: .9rem 1.3rem;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .5rem
+    }
+
+        .sec-head h5 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: .95rem;
+            margin: 0
+        }
+
+    .tbl {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+        .tbl th {
+            padding: .6rem 1.1rem;
+            text-align: left;
+            font-size: .68rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            border-bottom: 1.5px solid #e5e7eb;
+            background: #f9fafb
+        }
+
+        .tbl td {
+            padding: .7rem 1.1rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: .84rem;
+            vertical-align: middle
+        }
+
+        .tbl tr:last-child td {
+            border-bottom: none
+        }
+
+        .tbl tr:hover td {
+            background: #f9fafb
+        }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: .2rem .6rem;
+        border-radius: 100px;
+        font-size: .68rem;
+        font-weight: 800
+    }
+
+    .kpi {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1rem 1.2rem;
+        transition: box-shadow .18s,transform .18s
+    }
+
+        .kpi:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,.08);
+            transform: translateY(-2px)
+        }
+
+        .kpi .n {
+            font-family: 'Outfit',sans-serif;
+            font-size: 1.7rem;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .kpi .l {
+            font-size: .68rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-top: .2rem
+        }
+
+    .search-wrap {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        background: #f9fafb;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 10px;
+        padding: .42rem .8rem;
+        flex: 1;
+        min-width: 160px;
+        max-width: 300px
+    }
+
+        .search-wrap input {
+            border: none;
+            background: none;
+            outline: none;
+            font-size: .84rem;
+            color: #111827;
+            width: 100%
+        }
+
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .5rem 1.1rem;
+        background: linear-gradient(135deg,#0f766e,#0369a1);
+        color: #fff;
+        border-radius: 10px;
+        font-size: .82rem;
+        font-weight: 800;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: opacity .18s
+    }
+
+        .btn-add:hover {
+            opacity: .85;
+            color: #fff
+        }
+
+    .form-ctrl {
+        padding: .36rem .6rem;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: .81rem;
+        outline: none;
+        transition: border .18s;
+        background: #fff
+    }
+
+        .form-ctrl:focus {
+            border-color: #0f766e
+        }
+
+    .btn-act {
+        padding: .32rem .65rem;
+        border-radius: 7px;
+        font-size: .73rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all .18s;
+        display: inline-flex;
+        align-items: center;
+        gap: .28rem;
+        white-space: nowrap
+    }
+
+    .btn-save {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac
+    }
+
+        .btn-save:hover {
+            background: #16a34a;
+            color: #fff
+        }
+
+    .btn-edit {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border: 1px solid #93c5fd
+    }
+
+        .btn-edit:hover {
+            background: #1d4ed8;
+            color: #fff
+        }
+
+    .btn-on {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac
+    }
+
+        .btn-on:hover {
+            background: #16a34a;
+            color: #fff
+        }
+
+    .btn-off {
+        background: #ffedd5;
+        color: #c2410c;
+        border: 1px solid #fdba74
+    }
+
+        .btn-off:hover {
+            background: #ea580c;
+            color: #fff
+        }
+</style>
+
+<div class="hero">
+    <h3>🖥️ Products / Inventory</h3>
+    <p>@totalProducts products · @lowStock low stock · @outOfStock out of stock</p>
+    <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem">
+        @if (canAddProduct)
+        {
+            <span class="role-cap"><i class="fas fa-plus-circle"></i>Can Add Products</span>
+        }
+        @if (canUpdateStock)
+        {
+            <span class="role-cap"><i class="fas fa-boxes-stacked"></i>Can Update Stock</span>
+        }
+        @if (canToggleActive)
+        {
+            <span class="role-cap"><i class="fas fa-toggle-on"></i>Can Enable/Disable</span>
+        }
+        @if (canEditProduct)
+        {
+            <span class="role-cap"><i class="fas fa-pen"></i>Can Edit Products</span>
+        }
+        @if (!canAddProduct && !canUpdateStock && !canToggleActive)
+        {
+            <span class="role-cap"><i class="fas fa-eye"></i>View Only</span>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-4"><div class="kpi"><div class="n">@totalProducts</div><div class="l">Total</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#b45309">@lowStock</div><div class="l">Low Stock</div></div></div>
+    <div class="col-4"><div class="kpi"><div class="n" style="color:#dc2626">@outOfStock</div><div class="l">Out of Stock</div></div></div>
+</div>
+
+<div class="sec-card">
+    <div class="sec-head">
+        <h5><i class="fas fa-laptop me-2" style="color:#0f766e"></i>All Products (@products.Count)</h5>
+        <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+            <div class="search-wrap">
+                <i class="fas fa-search" style="color:#9ca3af;font-size:.8rem"></i>
+                <input type="text" id="prodSearch" placeholder="Search products…" oninput="filterProds()" />
+            </div>
+            @if (canAddProduct)
+            {
+                <a href="/Staff/ProductForm" class="btn-add"><i class="fas fa-plus"></i>Add Product</a>
+            }
+        </div>
+    </div>
+
+    @if (!products.Any())
+    {
+        <div style="padding:2.5rem;text-align:center;color:#9ca3af;font-size:.87rem"><i class="fas fa-box-open fa-2x mb-3 d-block"></i>No products found.</div>
+    }
+    else
+    {
+        <div style="overflow-x:auto">
+            <table class="tbl" id="prodTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        @if (canViewPricing)
+                        {
+                            <th>Price</th>
+                        }
+                        <th>Stock</th>
+                        <th>Status</th>
+                        @if (canUpdateStock || canToggleActive || canEditProduct)
+                        {
+                            <th>Actions</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in products)
+                    {
+                        var stockStyle = p.Stock == 0
+                        ? "background:#fee2e2;color:#dc2626"
+                        : p.Stock <= 5
+                        ? "background:#fef3c7;color:#b45309"
+                        : "background:#dcfce7;color:#15803d";
+                        var stockLabel = p.Stock == 0 ? "Out of Stock" : p.Stock <= 5 ? $"Low ({p.Stock})" : p.Stock.ToString();
+
+                        <tr data-search="@p.Name @p.Brand @(p.Category?.Name)">
+                            <td style="color:#9ca3af;font-size:.78rem">@p.Id</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:.7rem">
+                                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                                    {
+                                        <img src="@p.ImageUrl" style="width:38px;height:38px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb" />
+                                    }
+                                    else
+                                    {
+
+                                        <div style="width:38px;height:38px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:#9ca3af"><i class="fas fa-laptop"></i></div>
+                                    }
+                                    <div>
+                                        <div style="font-weight:700">@p.Name</div>
+                                        @if (!string.IsNullOrEmpty(p.Brand))
+                                        {
+                                            <div style="font-size:.72rem;color:#9ca3af">@p.Brand</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="color:#6b7280">@(p.Category?.Name ?? "—")</td>
+                            @if (canViewPricing)
+                            {
+                                <td>
+                                    <div style="font-weight:800;color:#059669">₱@p.FinalPrice.ToString("N2")</div>
+                                    @if (p.DiscountPrice.HasValue && p.DiscountPrice < p.Price)
+                                    {
+                                        <div style="color:#9ca3af;text-decoration:line-through;font-size:.72rem">₱@p.Price.ToString("N2")</div>
+                                    }
+                                </td>
+                            }
+                            <td>
+                                @if (canUpdateStock)
+                                {
+                                    <form method="post" action="/Staff/UpdateProductStock" style="display:flex;gap:.35rem;align-items:center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="number" name="newStock" class="form-ctrl" style="width:66px" value="@p.Stock" min="0" />
+                                        <button type="submit" class="btn-act btn-save" title="Save stock"><i class="fas fa-save"></i></button>
+                                    </form>
+                                }
+                                else
+                                {
+
+                                    <span class="pill" style="@stockStyle">@stockLabel</span>
+                                }
+                            </td>
+                            <td>
+                                @if (p.IsActive)
+                                {
+                                    <span class="pill" style="background:#dcfce7;color:#15803d">Active</span>
+                                }
+                                else
+                                {
+
+                                    <span class="pill" style="background:#f3f4f6;color:#6b7280">Inactive</span>
+                                }
+                            </td>
+                            @if (canUpdateStock || canToggleActive || canEditProduct)
+                            {
+                                <td>
+                                    <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+                                        @if (canEditProduct)
+                                        {
+                                            <a href="/Staff/ProductForm/@p.Id" class="btn-act btn-edit"><i class="fas fa-pen"></i>Edit</a>
+                                        }
+                                        @if (canToggleActive)
+                                        {
+                                            <form method="post" action="/Staff/ToggleProductActive" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="productId" value="@p.Id" />
+                                                <input type="hidden" name="isActive" value="@(!p.IsActive).ToString().ToLower()" />
+                                                <button type="submit" class="btn-act @(p.IsActive ? "btn-off" : "btn-on")">
+                                                    <i class="fas fa-@(p.IsActive ? "ban" : "check")"></i>@(p.IsActive ? "Disable" : "Enable")
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<script>
+    function filterProds(){
+        const q=document.getElementById('prodSearch').value.toLowerCase();
+        document.querySelectorAll('#prodTable tbody tr').forEach(r=>{
+            r.style.display=(r.dataset.search||r.textContent).toLowerCase().includes(q)?'':'none';
+        });
+    }
+</script>

@@ -1,0 +1,374 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model JobApplicationViewModel
+@{
+    ViewData["Title"] = "We're Hiring!";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .hiring-hero {
+        background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #0f766e 100%);
+        border-radius: 24px;
+        padding: 3rem 2rem;
+        text-align: center;
+        color: #fff;
+        margin-bottom: 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hiring-hero::before {
+            content: '';
+            position: absolute;
+            right: -60px;
+            top: -60px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.05);
+            pointer-events: none;
+        }
+
+        .hiring-hero h1 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 2.2rem;
+            margin: 0
+        }
+
+        .hiring-hero p {
+            color: rgba(255,255,255,.75);
+            font-size: 1rem;
+            margin: .75rem 0 0
+        }
+
+    .pos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(180px,1fr));
+        gap: 1rem;
+        margin-bottom: 2.5rem
+    }
+
+    .pos-card {
+        border: 1.5px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.25rem 1rem;
+        cursor: pointer;
+        transition: all .2s;
+        text-align: center;
+        background: #fff;
+        position: relative;
+    }
+
+        .pos-card:hover {
+            border-color: #6ee7b7;
+            box-shadow: 0 4px 16px rgba(16,185,129,.15);
+            transform: translateY(-2px)
+        }
+
+        .pos-card.selected {
+            border-color: #10b981;
+            background: #f0fdf4;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.15)
+        }
+
+    .pos-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #dcfce7;
+        color: #059669;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto .75rem;
+    }
+
+    .pos-card.selected .pos-icon {
+        background: #10b981;
+        color: #fff
+    }
+
+    .pos-name {
+        font-weight: 800;
+        font-size: .88rem;
+        color: #111827
+    }
+
+    .pos-type {
+        font-size: .7rem;
+        color: #6b7280;
+        margin-top: .2rem
+    }
+
+    .pos-chk {
+        position: absolute;
+        top: .6rem;
+        right: .6rem;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #fff;
+        font-size: .65rem;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pos-card.selected .pos-chk {
+        display: flex
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0,0,0,.06);
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #064e3b, #059669);
+        padding: 1.5rem 2rem;
+        color: #fff;
+    }
+
+        .form-header h4 {
+            font-family: 'Outfit',sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            margin: 0
+        }
+
+        .form-header p {
+            color: rgba(255,255,255,.65);
+            font-size: .85rem;
+            margin: .25rem 0 0
+        }
+
+    .form-body {
+        padding: 2rem
+    }
+
+    .f-label {
+        font-size: .78rem;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 5px;
+        display: block
+    }
+
+    .f-input {
+        width: 100%;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 11px;
+        padding: .65rem .95rem;
+        font-size: .9rem;
+        color: #111827;
+        background: #f9fafb;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+        .f-input:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.14);
+            background: #fff
+        }
+
+    .char-count {
+        font-size: .72rem;
+        color: #9ca3af;
+        text-align: right;
+        margin-top: .2rem
+    }
+
+    .btn-apply {
+        background: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        color: #fff;
+        font-family: 'Outfit',sans-serif;
+        font-weight: 900;
+        font-size: 1rem;
+        padding: .85rem 2.5rem;
+        border-radius: 13px;
+        cursor: pointer;
+        box-shadow: 0 6px 24px rgba(16,185,129,.35);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(16,185,129,.5);
+            color: #fff
+        }
+
+    .val-msg {
+        font-size: .73rem;
+        color: #ef4444;
+        margin-top: .3rem
+    }
+
+    .success-toast {
+        background: #f0fdf4;
+        border: 1px solid #86efac;
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        font-weight: 600;
+        color: #15803d;
+        margin-bottom: 2rem;
+    }
+</style>
+
+<!-- Hero -->
+<div class="hiring-hero">
+    <div style="font-size:3rem; margin-bottom:.5rem">🚀</div>
+    <h1>Join Our Team!</h1>
+    <p>Catron Computer Technology is looking for passionate people to grow with us.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+        @foreach (var tag in new[] { "Competitive Pay", "Growth Opportunities", "Great Team", "Modern Workplace" })
+        {
+            <span style="background:rgba(255,255,255,.15);padding:.3rem .9rem;border-radius:100px;font-size:.8rem;font-weight:600">@tag</span>
+        }
+    </div>
+</div>
+
+@if (TempData["HiringSuccess"] != null)
+{
+    <div class="success-toast">
+        <i class="fas fa-check-circle fa-lg"></i>
+        <div>
+            <div>Application submitted successfully!</div>
+            <div style="font-weight:400;font-size:.85rem">@TempData["HiringSuccess"]</div>
+        </div>
+    </div>
+}
+
+<!-- Open Positions -->
+<h5 class="fw-bold mb-1" style="font-family:'Outfit',sans-serif">Open Positions</h5>
+<p class="text-muted small mb-3">Click a role to auto-fill the form.</p>
+
+@{
+    var positions = new (StaffRole Role, string Icon, string Label, string Type)[]
+    {
+        (StaffRole.SalesAssociate,   "fas fa-tags",               "Sales Associate",   "Full-Time · In-Store"),
+        (StaffRole.TechnicianRepair, "fas fa-screwdriver-wrench", "Technician / Repair","Full-Time · In-Store"),
+        (StaffRole.DeliveryRider,    "fas fa-motorcycle",         "Delivery Rider",     "Full-Time · Field"),
+        (StaffRole.CustomerService,  "fas fa-headset",            "Customer Service",   "Full-Time · In-Store"),
+        (StaffRole.ITSupport,        "fas fa-laptop-code",        "IT Support",         "Full-Time · In-Store"),
+        (StaffRole.Cashier,          "fas fa-cash-register",      "Cashier",            "Full-Time · In-Store"),
+        (StaffRole.WarehouseStaff,   "fas fa-boxes-stacked",      "Warehouse Staff",    "Full-Time · Warehouse"),
+        (StaffRole.HRManager,        "fas fa-user-tie",           "HR Manager",         "Full-Time · Office"),
+    };
+}
+
+<div class="pos-grid mb-4">
+    @foreach (var p in positions)
+    {
+        <div class="pos-card" onclick="selectPos('@p.Role', '@p.Label', this)">
+            <div class="pos-chk"><i class="fas fa-check"></i></div>
+            <div class="pos-icon"><i class="@p.Icon"></i></div>
+            <div class="pos-name">@p.Label</div>
+            <div class="pos-type">@p.Type</div>
+        </div>
+    }
+</div>
+
+<!-- Application Form -->
+<div class="form-card">
+    <div class="form-header">
+        <h4><i class="fas fa-file-alt me-2"></i>Apply Now</h4>
+        <p>Fill in your details below and we'll get back to you soon.</p>
+    </div>
+    <div class="form-body">
+        <form asp-controller="Customer" asp-action="ApplyJob" method="post" novalidate>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(""))
+            {
+                <div class="val-msg mb-3"><i class="fas fa-exclamation-circle me-1"></i>@ViewData.ModelState[""]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+            }
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="f-label">Full Name <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="FullName" class="f-input" value="@Model.FullName" placeholder="Your full name" />
+                    <div class="val-msg">@ViewData.ModelState["FullName"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="f-label">Email <span style="color:#ef4444">*</span></label>
+                    <input type="email" name="Email" class="f-input" value="@Model.Email" placeholder="you@email.com" />
+                    <div class="val-msg">@ViewData.ModelState["Email"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="f-label">Phone <span style="color:#ef4444">*</span></label>
+                    <input type="tel" name="Phone" class="f-input" value="@Model.Phone" placeholder="+63 9XX XXX XXXX" />
+                    <div class="val-msg">@ViewData.ModelState["Phone"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="f-label">Applying For <span style="color:#ef4444">*</span></label>
+                    <input type="hidden" name="AppliedPosition" id="posInput" value="@Model.AppliedPosition" />
+                    <div id="posDisplay" class="f-input" style="background:#f0fdf4;border-color:#6ee7b7;color:#059669;font-weight:700;cursor:pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+                        @(Model.AppliedPosition.HasValue? Model.AppliedPosition.Value.ToString() : "↑ Click a position above")
+                    </div>
+                    <div class="val-msg">@ViewData.ModelState["AppliedPosition"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                </div>
+                <div class="col-12">
+                    <label class="f-label">Relevant Experience</label>
+                    <textarea name="Experience" class="f-input" rows="3" id="expArea"
+                              placeholder="Briefly describe your work experience, skills, tools you know..."
+                              oninput="countChars(this,'expCount',500)">@Model.Experience</textarea>
+                    <div class="char-count"><span id="expCount">0</span>/500</div>
+                </div>
+                <div class="col-12">
+                    <label class="f-label">Why should we hire you? <span style="color:#ef4444">*</span></label>
+                    <textarea name="WhyHireYou" class="f-input" rows="4" id="whyArea"
+                              placeholder="Tell us what makes you a great fit for this role..."
+                              oninput="countChars(this,'whyCount',2000)">@Model.WhyHireYou</textarea>
+                    <div class="char-count"><span id="whyCount">0</span>/2000</div>
+                    <div class="val-msg">@ViewData.ModelState["WhyHireYou"]?.Errors.FirstOrDefault()?.ErrorMessage</div>
+                </div>
+                <div class="col-12">
+                    <label class="f-label">Resume / Portfolio Link <span style="color:#6b7280;font-weight:400">(optional)</span></label>
+                    <input type="url" name="ResumeLink" class="f-input" value="@Model.ResumeLink" placeholder="https://drive.google.com/..." />
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn-apply w-100">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Application
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectPos(val, label, card) {
+            document.querySelectorAll('.pos-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            document.getElementById('posInput').value = val;
+            document.getElementById('posDisplay').textContent = label;
+            document.getElementById('posDisplay').style.color = '#059669';
+            document.getElementById('posDisplay').style.borderColor = '#10b981';
+            document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function countChars(el, countId, max) {
+            const n = el.value.length;
+            document.getElementById(countId).textContent = n;
+            el.style.borderColor = n > max ? '#ef4444' : '';
+        }
+        // Init counts
+        document.addEventListener('DOMContentLoaded', () => {
+            ['expArea','whyArea'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { const cid = id === 'expArea' ? 'expCount' : 'whyCount'; const max = id === 'expArea' ? 500 : 2000; countChars(el, cid, max); }
+            });
+        });
+    </script>
+}

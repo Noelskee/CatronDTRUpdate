@@ -1,0 +1,61 @@
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models
+@using Catron_Computer_Technology_PROEL4W_FINALS_.Models.ViewModels
+@model PromoteStaffViewModel
+@{
+    ViewData["Title"] = "Promote Staff";
+    Layout = "/Views/Shared/_StaffLayout.cshtml";
+}
+<style>
+.card{background:#fff;border:1.5px solid #e5e7eb;border-radius:18px;overflow:hidden;max-width:520px;margin:0 auto}
+.card-head{background:linear-gradient(135deg,#064e3b,#065f46);padding:1.5rem 1.8rem;color:#fff}
+.card-head h4{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.1rem;margin:0}
+.card-head p{color:rgba(255,255,255,.65);font-size:.82rem;margin:.3rem 0 0}
+.card-body{padding:1.5rem 1.8rem}
+.form-group{margin-bottom:1.1rem}
+.form-group label{display:block;font-size:.78rem;font-weight:800;color:#374151;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em}
+.form-ctrl{width:100%;padding:.55rem .85rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.87rem;outline:none;transition:border .18s;background:#fff}
+.form-ctrl:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+.btn-g{width:100%;padding:.7rem;border-radius:10px;background:#064e3b;color:#fff;font-size:.88rem;font-weight:800;border:none;cursor:pointer;transition:opacity .18s;font-family:'Outfit',sans-serif}
+.btn-g:hover{opacity:.85}
+.role-from{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:100px;background:#f3f4f6;color:#374151;font-size:.78rem;font-weight:800}
+</style>
+
+<div class="card">
+    <div class="card-head">
+        <h4><i class="fas fa-arrow-up me-2"></i>Promote Staff Member</h4>
+        <p>@Model.StaffName</p>
+    </div>
+    <div class="card-body">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1.2rem;padding:.75rem 1rem;background:#f9fafb;border-radius:10px;border:1px solid #e5e7eb">
+            <span style="font-size:.78rem;color:#6b7280;font-weight:600">Current Role:</span>
+            <span class="role-from"><i class="fas fa-id-badge"></i>@Model.CurrentRole</span>
+        </div>
+
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="StaffId" value="@Model.StaffId"/>
+            <input type="hidden" name="StaffName" value="@Model.StaffName"/>
+            <input type="hidden" name="CurrentRole" value="@Model.CurrentRole"/>
+
+            <div asp-validation-summary="ModelOnly" style="background:#fee2e2;color:#dc2626;border-radius:9px;padding:.65rem .9rem;margin-bottom:.9rem;font-size:.83rem"></div>
+
+            <div class="form-group">
+                <label>New Role</label>
+                <select name="NewRole" class="form-ctrl">
+                    @foreach (var r in Enum.GetValues<StaffRole>())
+                    {<option value="@r" @@(r==Model.NewRole?"selected":"")>@r</option>}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>New Daily Salary Rate (₱)</label>
+                <input type="number" name="NewDailySalaryRate" class="form-ctrl" step="0.01" min="0" value="@Model.NewDailySalaryRate"/>
+            </div>
+            <div class="form-group">
+                <label>Promotion Note (optional)</label>
+                <textarea name="PromotionNote" class="form-ctrl" rows="3" placeholder="Reason for promotion or role change...">@Model.PromotionNote</textarea>
+            </div>
+            <button type="submit" class="btn-g"><i class="fas fa-arrow-up me-2"></i>Confirm Promotion</button>
+        </form>
+        <a href="/Staff/StaffDetail/@Model.StaffId" style="display:block;text-align:center;margin-top:.9rem;font-size:.82rem;color:#6b7280;text-decoration:none;font-weight:600">← Back to Profile</a>
+    </div>
+</div>
